@@ -206,3 +206,27 @@ fitted model's columns and the basis, and the G x G projection is never formed. 
 those of version 3.1.0 on CRAN to within 1e-9 for the statistic and 1e-11 for the p-value (the
 equality file above). The timing and equality scripts compare the two sources; unpack them and set
 `EBGOF_OLD_SRC` (version 3.1.0 from CRAN) and `EBGOF_NEW_SRC` (this tarball) before running.
+
+## 10. Added in version 1.2.0
+
+These studies were run with `ebrahim.gof` 3.1.0 from CRAN and `robustbase` 0.99.4 on 20 workers. They
+were added after the main results were known and were not pre-declared. Base design: x ~ U(-3, 3),
+d ~ Bernoulli(0.5), true logit 0.6x + 0.5d; k records chosen at random have x changed before the fit,
+and their outcomes are drawn at the true covariates. Random numbers: `L'Ecuyer-CMRG`, one seed per cell
+(in `cells.csv`), and replicate r uses the r-th stream after it, so no result depends on the order of
+work. Replicates are written in blocks of 25 and a rerun skips finished blocks.
+
+| what | script | reads | writes |
+|---|---|---|---|
+| S1: damage to the fit (slope ratio, calibration index of the clean records) and the tests before and after a covariate-only screen (Tukey fences, 1.5 IQR), every row of the severity table | `code/studies_2026_12/sim_revision.R S1` | | `results/studies_2026_12/runs/S1_*/b*.rds` |
+| S2: errors inside the covariate range (sign error, random replacement, flipped binary covariate) | `sim_revision.R S2` | | `runs/S2_*` |
+| S3: damage curve, ten records in 1000 multiplied by m, m from -1 to -40 | `sim_revision.R S3` | | `runs/S3_*` |
+| S4: second design, x ~ N(0, 1.5^2) | `sim_revision.R S4` | | `runs/S4_*` |
+| S5: Bianco--Yohai fit (`glmrob`, method `"WBY"`), then the tests on its risks | `sim_revision.R S5` | | `runs/S5_*` |
+| Summaries, Monte Carlo standard errors, thresholds pooled over the stored replicates of blocks 9 and C1b | `code/studies_2026_12/summarise.R` | `results/studies_2026_12/runs/`, `results/blocks/9/`, `results/blocks/C1b/` | `cell_summary.csv`, `pooled_S6.csv`, `tables.md` |
+| Reproduction of one stored cell of the severity table with version 3.1.0 (agreement to 1e-15) | `code/studies_2026_12/check_table_cell.R` | `results/blocks/9/logit_C1_r010_n1000_pvalues.csv.gz` | `check_table_cell.out` |
+| Figure 3 of the current manuscript (damage curve) | `code/studies_2026_12/fig16_damage.R` | `cell_summary.csv` | `manuscript/figures/Fig16_damage.pdf` |
+
+Commands, from the archive root: `Rscript code/studies_2026_12/sim_revision.R S1,S2,S3,S4,S5 NA results/studies_2026_12/runs 20`,
+then `Rscript code/studies_2026_12/summarise.R`, then `Rscript code/studies_2026_12/fig16_damage.R`.
+The full run took 7.2 minutes on 20 workers.

@@ -1,0 +1,1281 @@
+% EDGE paper, Communications in Statistics - Simulation and Computation version.
+% Build: pdflatex -> bibtex -> pdflatex -> pdflatex
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[]{interact}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{fancyvrb}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\usepackage{orcidlink}
+\usepackage{natbib}
+\bibpunct{(}{)}{;}{a}{}{,}
+\renewcommand\bibfont{\fontsize{10}{12}\selectfont}
+\graphicspath{{figures/}}
+
+\providecommand{\sectionref}[1]{Section~\ref{#1}}
+\providecommand{\tableref}[1]{Table~\ref{#1}}
+\providecommand{\figureref}[1]{Figure~\ref{#1}}
+\providecommand{\appendixref}[1]{Appendix~\ref{#1}}
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\proglang}[1]{#1}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\pibar}{\overline{\hat{\pi}}}
+\newcommand{\hd}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\usepackage{needspace,etoolbox}
+\pretocmd{\section}{\needspace{12\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{5\baselineskip}}{}{}
+\DeclareMathOperator{\expit}{expit}
+
+\suppldatatrue   % no 'ARTICLE HISTORY / Compiled <date>' line on the title page
+
+\begin{document}
+
+\articletype{ARTICLE}
+
+\title{A Grouped Calibration Test for Logistic Regression That Tolerates a Few Corrupted Records}
+
+\author{
+\name{Ebrahim Khaled Ebrahim\textsuperscript{a}\,\orcidlink{0009-0006-7839-8778}\thanks{CONTACT Ebrahim Khaled Ebrahim. Email: ebrahimkhaled@alexu.edu.eg},
+Osama Abd El-Aziz Hussein\textsuperscript{a}\,\orcidlink{0000-0002-6576-4912} and
+Ahmed El-Kotory\textsuperscript{a}\,\orcidlink{0009-0000-1485-0768}}
+\affil{\textsuperscript{a}Department of Applied Statistics, Faculty of Business, Alexandria University, Alexandria 5424074, Egypt}
+}
+
+\maketitle
+
+\begin{abstract}
+A calibration test checks whether the risks predicted by a logistic regression agree with the observed event rates. When a few covariate values are recorded wrongly, several common tests reject a model that is correct for every patient: with one record in a thousand multiplied by four, Stukel's score test rejects in 12\% of samples instead of 5\%, and with ten such records in 63\%. We explain why, and propose EDGE, a test that forms the risk groups of the Hosmer--Lemeshow test and looks for a few smooth shapes of miscalibration in the group residuals, so that a wrong record is averaged with the correct records of its group. For a model fixed in advance we prove that the level holds, whatever the wrong values, while the wrong records are few beside the square root of the group size. In simulations EDGE had nearly the power of Stukel's test on clean data and more than the Hosmer--Lemeshow test on average. After a range check, ten wrong records in a thousand gave EDGE at most 7\% false alarms and Stukel's test up to 23\%. EDGE needs no resampling, and we apply it to 70,000 hospital patients.
+\end{abstract}
+
+\begin{keywords}
+calibration; goodness of fit; Hosmer--Lemeshow test; logistic regression; contaminated data
+\end{keywords}
+
+\noindent\textit{Word count:} about 12,900 words (text, headings and captions, with the appendix).
+
+
+\section{Introduction}\label{sec:intro}
+
+Logistic regression is the usual model for predicting the risk of a binary event, such as readmission
+to hospital. The model is \emph{calibrated} when the risk it reports is the risk the patient carries. A
+model can rank patients well and still report the wrong number \citep{vancalster2016hierarchy}, and the
+number is what decisions use: a model that predicts $8\%$ for patients whose true risk is $5\%$ sends
+the wrong patients over a treatment threshold. Calibration is therefore tested when a model is developed
+and again when it is validated on new patients.
+
+Clinical data contain errors. A covariate may be entered in the wrong units, a decimal point may be
+misplaced, or a count may be typed as a larger but plausible count. This paper asks what a few such
+errors do to a calibration test. Suppose the model is correct for every patient, but one record in a
+thousand has a covariate multiplied by four. In our simulations the false-alarm rate of the score test of
+\citet{stukel1988generalized}, at the nominal $5\%$ level, rises to $12\%$. With ten such records it
+rises to $63\%$. An analyst who sees this rejection cannot tell a data-entry error from a wrong model.
+
+Two questions are mixed here. The first is whether the model is calibrated for the patients, at their
+true covariates. The second is whether it is calibrated for the data as recorded. With wrong records the
+answers differ: the model is right for the patients, but the recorded data do not follow it, so a test of
+the second question is right to reject. The analyst usually asks the first question, because the remedies
+differ. A wrong model is extended or refitted; wrong records are found and corrected. We therefore look for
+a test whose rejection rate stays close to the nominal level when the model is correct for the patients and
+only a few records are wrong, and which keeps its power when the model is wrong for the patients. This is the
+aim of robust testing: a level that is stable in a small neighbourhood of the model
+\citep{huber1964robust,heritier1994robust}. \sectionref{sec:hypotheses} states the hypotheses and
+defines a false alarm.
+
+We propose a calibration test that is much less affected, called EDGE (Efficient Directed Grouped
+Examination), and we evaluate it by theory, by simulation and on hospital data. The rest of this section
+reviews the existing tests and states what is new.
+
+\subsection{Existing tests}
+
+With continuous covariates almost every patient has a covariate pattern of their own. The Pearson and
+deviance statistics are then sums over cells with one observation each, and their usual chi-squared
+reference fails \citep{mccullagh1985,osius1992normal}. \citet{hosmer1980goodness} solved this by sorting
+the patients by predicted risk, cutting them into ten groups, and comparing observed with expected events
+in each group. Their test is still the most common check of calibration. It spends one degree of freedom
+on each group, so a finer partition dilutes the signal, and the verdict can change with the number of
+groups alone \citep{paul2013power}. Later versions standardise its power in large samples
+\citep{paul2013power,Lai2018}, test whether the misfit exceeds a fixed size
+\citep{nattino2020assessing}, derive a correct reference distribution for a generalised form
+\citep{surjanovic2024generalized}, weight each residual within the groups \citep{hosmer2002goodness}, or
+learn the partition on one part of the data and test on the other \citep{BAGofT2019}.
+
+Other tests gain power by not grouping. Stukel's test embeds the logistic link in a family with two
+extra parameters and tests those parameters. The cubic calibration test, which extends the
+goodness-of-link test of \citet{pregibon1980goodness}, regresses the outcome on the fitted linear
+predictor, its square and its cube, and the GiViTI calibration
+belt, named after an Italian intensive-care research group, fits a polynomial of the same kind whose degree is chosen from the data \citep{nattino2014new,nattino2015new}. A third
+class smooths or accumulates the residuals: the test of \citet{le1991goodness} averages them over
+neighbourhoods in covariate space, and cumulative-sum tests add them up along an ordering of the records
+\citep{suwei1991,lin2002cumulative,liu2024comprehensive,sadatsafavi2024nonparametric}.
+
+That a few observations can move a test is known. \citet{pregibon1981logistic} showed it for the Pearson
+and deviance statistics of a logistic fit, \citet{lambert1981influence} defined influence functions for
+tests, and \citet{he1990breakdown} defined the breakdown point of a test. Robust tests have been built
+for the coefficients of generalised linear models \citep{cantoni2001robust} and of the logistic model
+\citep{victoriafeser2002robust,bianco2009robust}, and \citet{liubriol2025robustness} showed that
+kernel goodness-of-fit tests can reject a good model because of a few outliers. For calibration tests
+of logistic regression, two recent preprints by the first author and colleagues report the same
+fragility. In the base design of this paper, \citet{ebrahim2026modifiedhl} found that one covariate multiplied by $-4$ in a thousand records raises the false-alarm rates of Stukel's test, the cubic calibration test
+and the GiViTI belt to between $25\%$ and $39\%$, while tests that group by fitted risk stay near
+$5\%$, and they bounded the change that one record can make in two such grouped statistics when the
+coefficients are held fixed. Grouping by fitted risk protected there and grouping by clusters of
+covariates did not, but against a wrong link the protected tests were less powerful than Stukel's
+test, which that preprint therefore recommends only after the data have been checked for gross
+errors. \citet{ebrahim2026deepgof} found that a neural goodness-of-fit test can also lose its level
+through one corrupted record in small samples, and that deleting at most one record, chosen from the
+covariates alone, restores it. Neither preprint offers a test that keeps this protection and comes close to the
+power of the directed tests against a wrong link, and neither studies how many corrupted records a
+grouped test can tolerate, which features of a grouped test besides the grouping by fitted risk
+provide the protection, or how much damage the wrong records do to the fitted model. These questions
+are the subject of this paper.
+
+\subsection{Contributions}\label{sec:contrib}
+
+The first contribution is a systematic study of corrupted covariate records. We measure the
+false-alarm rate of EDGE and of twelve other tests when between $0.1\%$ and $1\%$ of the records carry
+a covariate that is exaggerated or reversed in sign, for partitions from ten groups to one group per
+twenty-five records. Beside each rate we report how far the wrong records move the fitted model, and we
+repeat the comparison after a screen that uses the covariates only. After the screen EDGE is still better protected than Stukel's test, and when the wrong records damage the fit, EDGE detects it: once the calibration error of the clean records has doubled it rejects in more than half of the data sets, and once it has tripled in $94\%$ or more. The results
+mostly have a common explanation. A test is fragile when it divides the contribution of one record by a
+quantity that this record, or the change it causes in the fit, can make small
+(Proposition~\ref{prop:bounded}). A test that adds up residuals with equal weights over a large group of
+similar risk, and divides by the variance of the whole group, avoids this. We show this ingredient by
+ingredient: removing the groups, weighting records within a group, or dividing by the information left
+after the fit each removes the protection. For a model fixed before the data, as in external
+validation, we prove that such a test keeps its level whatever values $k$ corrupted records take, as
+long as $k$ is small beside the square root of the group size (Proposition~\ref{prop:frozen}). The
+number of corrupted records that the guarantee covers with ten groups therefore grows like $\sqrt n$.
+
+The second contribution is the test. EDGE forms the same groups and the same group residuals as the
+Hosmer--Lemeshow test, and projects the residuals onto a small number of smooth shapes of
+miscalibration, three by default. It is therefore a smooth test in the sense of \citet{neyman1937},
+applied to the Hosmer--Lemeshow residuals. \citet{rayner1985construction} and \citet{bestrayner1987grouped}
+used smooth components for grouped data when testing the fit of a distribution, and
+\citet{fokianos1999generalized} derived a specification test for the logistic model from Neyman's
+smooth tests. A chi-squared mixture of the kind we use as reference distribution appears in
+\citet{goeman2006testing}. EDGE is also close to the record-level directed tests. As the number of
+groups grows, its limiting null distribution is that of the ungrouped score test for the same shapes
+(Theorem~\ref{thm:growingG}). At the default partition it thus looks in the same kind of smooth
+directions as the cubic calibration test and the goodness-of-link test of \citet{pregibon1980goodness},
+and on clean data its power is close to that of the cubic calibration test and of Stukel's test
+(\sectionref{sec:census}). The grouping adds protection: the ungrouped score test for the same shapes
+loses its level with one or two corrupted records, and EDGE with ten groups does not
+(\sectionref{sec:whatprotects}). The theory differs from that of the classical smooth tests in three
+ways. The groups are formed by the fitted risk, which is random; the residuals are corrected for the
+estimation of the logistic model; and the number of groups may grow with the sample size without any
+minimum group size, provided the groups are nearly equal. Under these conditions the limiting null
+distribution does not depend on the number of groups. The analyst can therefore choose the number of
+groups by purpose: many groups for power on clean data, and ten groups when some records may be wrong.
+
+The third contribution concerns external validation, where a published model is checked on new patients
+without refitting it. In this case EDGE needs only the outcomes and the predicted risks, so it applies to
+the predictions of any model. With fixed group limits it needs four sums per group and can be updated as
+patients arrive.
+
+\sectionref{sec:test} defines the test and \sectionref{sec:mechanism} explains the effect of a wrong
+record. \sectionref{sec:design} describes the simulation study, and Sections~\ref{sec:power}
+to~\ref{sec:extval} report power on clean data, false alarms under corrupted records, and external
+validation. \sectionref{sec:computation} covers computation and \sectionref{sec:realdata} the hospital
+data. \sectionref{sec:discuss} gives recommendations, including the settings in which another test is the
+better choice. The supplement contains the proofs and the full tables.
+
+\section{The EDGE test}\label{sec:test}
+
+\subsection{Hypotheses}\label{sec:hypotheses}
+
+Let $x_i^{*}$ be the true covariate vector of patient $i$, with an intercept, and $x_i$ the recorded one.
+The hypothesis about the patients is
+\begin{equation*}
+  H_0^{*}:\ \Pr(y_i=1\mid x_i^{*})=\expit(x_i^{*\top}\beta)\ \text{for some }\beta ,
+\end{equation*}
+and the hypothesis about the recorded data, $H_0$, is the same statement with $x_i$ in place of
+$x_i^{*}$. If $k$ of the $n$ records are wrong and $H_0^{*}$ holds, $H_0$ fails for those $k$ records.
+The analyst uses a third object, the fitted model, at the true covariates of the clean records. Wrong
+records can bias the fit, so this model can be miscalibrated for clean patients although $H_0^{*}$ holds.
+
+A test sees only the recorded data, so its null distribution is derived under $H_0$, as in Theorems~1
+and~2 below. The null hypothesis that EDGE is built to accept is a neighbourhood of $H_0$: all but $k$
+records follow the logistic model at their recorded covariates, with $k$ small beside $\sqrt{n/G}$, the square root of the size of the $G$ risk groups defined below (\sectionref{sec:fixedmodel}), a range proved for a fixed model and supported by simulation after a refit. Keeping the
+level over such a neighbourhood is level robustness in the sense of \citet{heritier1994robust}. No test
+can tell why the $k$ records depart. Ten records whose $x$ was multiplied by four, with outcomes drawn at
+the true $x$, give the same joint distribution of recorded covariates and outcomes as ten patients who
+truly have these extreme values and a weaker effect of $x$. This holds for every test: one that keeps its
+level in the first case rejects in the second exactly as often. EDGE treats misfit confined to a few records with
+extreme recorded covariates as noise by design, as a robust estimator treats a few outlying points.
+
+A \emph{false alarm} is a rejection when $H_0^{*}$ holds and the fitted model stays close to the truth
+for the clean records. We measure closeness by the ratio of the fitted to the true coefficient of the
+corrupted covariate and by the mean absolute difference between fitted and true risks of the clean
+records, and report both beside the rates (\tableref{tab:damage}). When the wrong records damage the fit
+itself, a rejection correctly detects a damaged model (\sectionref{sec:severity}). In external validation the new data may be the stream in which the
+model is used. Wrong records then receive wrong predictions, so their miscalibration is real, and EDGE
+answers the question about the model while leaving a few such records to a check of the data.
+
+\subsection{Group residuals}
+
+Let $y_i\in\{0,1\}$ be the outcome of record $i$, $x_i$ its covariate vector with an intercept, and
+$\hat\pi_i$ the risk fitted by a logistic regression, $i=1,\dots,n$. Sort the records by $\hat\pi_i$,
+keeping tied records in their original order, and cut them into $G$ groups of equal frequency. For group
+$g$ let $O_g$ be the number of observed events, $E_g=\sum_{i\in g}\hat\pi_i$ the expected number,
+$V_g=\sum_{i\in g}\hat\pi_i(1-\hat\pi_i)$ the binomial variance and $\pibar_g$ the mean fitted risk. The
+group residuals are
+\begin{equation}\label{eq:resid}
+  r_g=\frac{O_g-E_g}{\sqrt{V_g}},\qquad r=(r_1,\dots,r_G)^\top .
+\end{equation}
+The Hosmer--Lemeshow statistic is the sum of squares $\lVert r\rVert^2$. It reacts to a departure in any
+of the $G$ groups and pays one degree of freedom for each.
+
+Real miscalibration is usually smooth. If the true event rate among patients of predicted risk
+$\pibar_g$ is $\pibar_g+\delta(\pibar_g)$ for a smooth function $\delta$, then the mean of $r_g$ is
+approximately $n_g\,\delta(\pibar_g)/\sqrt{V_g}$, where $n_g$ is the size of the group. This is again a
+smooth function of $\pibar_g$, and a few components describe most of it: a tilt, a bend and a second
+bend. EDGE looks only for these components.
+
+Let $Z$ be a $G\times d$ matrix whose columns contain $d$ smooth shapes evaluated at the groups, with $d$
+small. The test statistic is the squared length of the projection of $r$ onto the span of these columns,
+\begin{equation}\label{eq:stat}
+  S=r^\top Z(Z^\top Z)^{-1}Z^\top r=\lVert P_Z r\rVert^2 ,
+  \qquad P_Z=Z(Z^\top Z)^{-1}Z^\top .
+\end{equation}
+Large values of $S$ indicate miscalibration. With $Z=I_G$ the statistic is that of Hosmer and Lemeshow.
+With the single column $a_g=(1-2\pibar_g)/\sqrt{V_g}$ it is, up to scaling, the first-order correction of
+\citet{osius1992normal} and \citet{farrington1996}. The shapes act on whole groups. No individual record
+receives a weight of its own, and this matters in \sectionref{sec:mechanism}.
+
+\subsection{Shapes of miscalibration}\label{sec:bases}
+
+We use three sets of shapes, which we call bases. Each is a choice of the alternative to look for. Write
+$\bar\eta_g=\log\{\pibar_g/(1-\pibar_g)\}$.
+\begin{itemize}
+\item The \emph{cubic basis} consists of the orthogonal polynomials of degree one, two and three in
+$\pibar_g$, so $d=3$. It is the default.
+\item The \emph{Stukel basis} consists of $\bar\eta_g$, $\bar\eta_g^2\mathbf 1\{\bar\eta_g\ge0\}$ and
+$-\bar\eta_g^2\mathbf 1\{\bar\eta_g<0\}$, so $d=3$. These are the grouped versions of the variables in
+Stukel's test, and they let each tail of the link bend separately.
+\item The \emph{symmetric basis} is the single column $\bar\eta_g|\bar\eta_g|$, so $d=1$. Both tails bend
+together.
+\end{itemize}
+
+The statistic \eqref{eq:stat} is the \emph{unit form} of EDGE. The \emph{score form} is the score test
+for adding the shapes to the model as covariates that are constant within each group: every record of
+group $g$ receives the values $z_g$, the $g$th row of $Z$. With $\tilde Z$ the matrix $Z$ with row $g$
+multiplied by $\sqrt{V_g}$, the score for these covariates and its information after the fit are
+\[
+  u=\sum_{g=1}^{G}z_g\,(O_g-E_g)=\tilde Z^\top r,\qquad I_u=\tilde Z^\top\Omega\tilde Z,
+\]
+with $\Omega$ the matrix \eqref{eq:omega} below. The score form rejects for large values of
+$u^\top I_u^{-1}u$, and its reference distribution is chi-squared on $d$ degrees of freedom, or on the
+rank of $I_u$ if that is smaller. Compared with the unit form it multiplies the weight of group $g$ by
+$\sqrt{V_g}$, which favours groups of risk near one half, and it divides each direction by the
+information left in it after the fit, which matters when records are corrupted
+(\sectionref{sec:fixedmodel}). Unless stated otherwise, EDGE means the cubic basis in its unit form.
+
+\subsection{Null distribution}\label{sec:null}
+
+The risks are fitted to the same data, so the group residuals are not independent standard normal
+variables. Let $X$ be the model matrix with $p$ columns, $W$ the diagonal matrix of the weights
+$\hat\pi_i(1-\hat\pi_i)$, and $U$ the $G\times p$ matrix with rows
+$\sum_{i\in g}\hat\pi_i(1-\hat\pi_i)x_i^\top/\sqrt{V_g}$. Under the null hypothesis $r$ is approximately
+normal with mean zero and covariance
+\begin{equation}\label{eq:omega}
+  \Omega=I_G-U(X^\top WX)^{-1}U^\top .
+\end{equation}
+The subtracted term is the part of the residuals that the fit absorbs.
+
+\begin{theorem}[Fixed number of groups]\label{thm:null}
+Let the null hypothesis and conditions (A1)--(A4) of \appendixref{app:proofs} hold, and let $Z$ converge
+in probability to a fixed $G\times d$ matrix of rank $d$. Then $S$ converges in distribution to
+\begin{equation}\label{eq:wchi2}
+  \sum_{j=1}^{d}\lambda_j\,\chi^2_{1,j},\qquad
+  \{\lambda_j\}=\text{eigenvalues of the limit in probability of }(Z^\top Z)^{-1}Z^\top\Omega Z ,
+\end{equation}
+where the $\chi^2_{1,j}$ are independent chi-squared variables on one degree of freedom and
+$0\le\lambda_j\le1$. The eigenvalues computed from the fitted model converge to the $\lambda_j$.
+\end{theorem}
+
+All quantities in \eqref{eq:wchi2} come from the model fit, so no second fit and no resampling is
+needed. By contrast, \citet{traison2025com} obtain the critical values of their goodness-of-fit tests for the
+Conway--Maxwell--Poisson distribution by a parametric bootstrap, which estimates the parameters again in
+every bootstrap sample. We compute the $p$-value with the approximation of \citet{satterthwaite1946}, which replaces the
+weighted sum by a scaled chi-squared variable with the same mean and variance. It is exact when $d=1$.
+The numerical inversion of \citet{imhof1961} is available as an alternative.
+
+\subsection{Number of groups}\label{sec:partitionchoice}
+
+\begin{theorem}[Growing number of groups]\label{thm:growingG}
+Let the columns of $Z$ be the values at the group positions $(g-\frac12)/G$, $g=1,\dots,G$, of fixed, Lipschitz continuous,
+linearly independent functions on $[0,1]$, or let $Z$ be one of the bases of \sectionref{sec:bases}. Let
+$G=G_n\le n$ with $G_n/\sqrt{\log n}\to\infty$. Under the null hypothesis and conditions (A2), (A3),
+(A4$'$) and (A5) of \appendixref{app:proofs}, $S$ converges in distribution to a weighted sum of $d$
+independent chi-squared variables on one degree of freedom. The weights are given in
+\appendixref{app:proofs} and do not depend on $G_n$.
+\end{theorem}
+
+Condition (A5) says that the group sizes are nearly equal. The groups themselves need not become large.
+Theorems~\ref{thm:null} and~\ref{thm:growingG} together cover every fixed number of groups and every
+number that grows faster than $\sqrt{\log n}$, which is below $3.3$ for $n\le50{,}000$. In the external
+mode the chi-squared reference holds for every number of groups, fixed or growing, the latter under the condition on the shapes in Section~S11 of the supplement (Proposition~\ref{prop:frozen} with $k=0$).
+The theorem explains why the number of groups plays a different role here than in the Hosmer--Lemeshow
+test. There, more groups mean more degrees of freedom. Here the degrees of freedom are fixed by the
+number of shapes, and the number of groups is a setting. We use two values.
+\begin{itemize}
+\item The \emph{default partition} is $G=\max(10,\lceil n/25\rceil)$, about twenty-five records per
+group. It satisfies the conditions of the theorem. The simulations rounded $n/25$ to the nearest integer, which
+also satisfies them and changes $G$ by at most one. Results for EDGE are at the default partition unless
+ten groups are mentioned.
+\item The \emph{ten-group partition} keeps many records in every group. We recommend it when some records
+may be wrong, for the reasons given in \sectionref{sec:mechanism}.
+\end{itemize}
+
+\subsection{External validation}\label{sec:external}
+
+When a model is validated on new patients with its coefficients frozen, nothing is estimated from the new
+data and $\Omega=I_G$. The fit no longer absorbs an error in the overall level of risk, so we add a
+constant column to $Z$. The reference distribution is then chi-squared on $d+1$ degrees of freedom. We
+call this the \emph{external mode}. It uses only the outcomes and the predicted risks, so it applies to
+the predictions of any model, logistic or not, provided they were produced without the validation data.
+
+\section{Effect of a corrupted record}\label{sec:mechanism}
+
+\subsection{Fit and test statistic}
+
+Consider a record whose covariate was entered wrongly, for example multiplied by four. Its linear
+predictor becomes extreme, its fitted risk moves towards zero or one, and the record is sorted into the
+first or the last risk group. Its outcome, however, was generated by the covariate the patient really
+had. The outcome may therefore contradict the recorded prediction. In the terms of
+\citet{rousseeuwleroy1987}, a contradicting record is a bad leverage point and an agreeing one is a good
+leverage point.
+
+Such a record can affect a test in two ways. The first is through the fit. The record contributes
+$x_i(y_i-\hat\pi_i)$ to the likelihood score and $\hat\pi_i(1-\hat\pi_i)x_ix_i^\top$ to the information.
+At an extreme prediction the second term is almost zero, while the first is large if the outcome
+contradicts the prediction. A single contradicting record at an arbitrarily extreme covariate can break down the
+maximum-likelihood estimator \citep{croux2002breakdown}. In our designs the effect on the fit is moderate. With ten
+corrupted records in $1000$, the fitted slope changes by less than $5\%$ when the covariate is multiplied
+by four, and by $14\%$ when it is multiplied by $-4$ (\tableref{tab:damage}).
+
+The second way is through the test statistic, and here the tests differ. Stukel's test, the cubic
+calibration test and the GiViTI belt let every record enter with its own residual and its own weight. We
+call them \emph{record-level tests}. Such a test is fragile when its denominator can become small. One
+possible denominator is the record's own variance $\hat\pi_i(1-\hat\pi_i)$, which vanishes at an extreme
+prediction; Proposition~\ref{prop:bounded} shows that this alone can move a test without limit. Another
+is the information that remains in the tested direction after the model has been fitted. It is small
+when the direction is close to one that the fit absorbs, and dividing by it magnifies the part of the
+wrong record's effect, direct or through the fit, that falls in that direction
+(\sectionref{sec:fixedmodel} gives the evidence). A \emph{pooled test}
+instead adds the residual of a record to those of other records and divides the sum by the variance of
+the whole pool. The pool may be a risk group, a neighbourhood in covariate space or a cumulative sum.
+
+For the group residual \eqref{eq:resid} the effect can be approximated. Suppose a group of $m$ records
+contains $m_c$ corrupted ones. Let $\theta$ be the probability that the outcome of a corrupted record
+contradicts its prediction, $\bar v$ the mean fitted variance of a clean record in the group, and
+$\bar v_c$ the mean true variance of a corrupted one. To first order, and heuristically,
+\begin{equation}\label{eq:twomoments}
+  \mathbb{E}[r_g]\;\approx\;\mp\frac{m_c\,\theta}{\sqrt{(m-m_c)\,\bar v}},
+  \qquad
+  \operatorname{Var}(r_g)\;\approx\;1+\frac{m_c\,\bar v_c}{(m-m_c)\,\bar v},
+\end{equation}
+with the minus sign in the highest-risk group and the plus sign in the lowest. In both expressions the
+corrupted records appear in the numerator and the clean records of the same group in the denominator.
+The damage is small as long as the clean records dominate the group. In our designs $\theta$ is about
+$0.3$ over all records with a covariate multiplied by four, and about $0.7$ when the sign is reversed.
+
+\subsection{Stability of the level}\label{sec:fixedmodel}
+
+Two results make this precise when the coefficients are held fixed, as they are in external validation.
+The first shows that one record can move a record-level test with an unbounded shape without limit. The
+second shows that the level of EDGE is kept whatever values the corrupted records take, as long as they
+are few beside the square root of the group size.
+
+\begin{proposition}[One record and a record-level test]\label{prop:bounded}
+Hold the coefficients at $\hat\beta$. Replace the covariate of one record by an arbitrary value $x^{*}$,
+leave its outcome and all other records unchanged, and write $\eta^{*}=x^{*\top}\hat\beta$. Consider the
+ungrouped score test for the direction $z(\eta)=\eta|\eta|$, and let the other records carry positive
+efficient information for $z$, that is, information on $z$ that remains after the model is fitted. Let
+$\eta^{*}$ move, along a path with $\lVert x^{*}\rVert=O(|\eta^{*}|)$, in the direction in which the
+outcome of the record contradicts its prediction. Then the statistic grows without bound.
+\end{proposition}
+
+The contribution of the record to the score is of order $\eta^{*2}$, while its contribution to the
+information tends to zero. The same holds for the two directions of Stukel's test (Section~S11).
+
+\begin{proposition}[Level stability for a fixed model]\label{prop:frozen}
+Let EDGE be used in the external mode of \sectionref{sec:external}, with predictions $p_i$ from a model
+fixed before the data were seen and groups formed by the rank of $p_i$. Let $k$ of the records, the
+corrupted ones, have any covariate values and any outcomes, chosen without reference to the outcomes of
+the other records. For the other records, the clean ones, let the outcomes be independent with
+$\Pr(y_i=1)=p_i$ and $\varepsilon\le p_i\le1-\varepsilon$. Let $k$ be smaller than the number of records in every group, and let $Z$, with its constant column, have full column rank $d+1$. Write $m_g$ for the number of corrupted records in group $g$ and $V_g^{c}$ for the binomial variance of the clean records in it.
+\begin{enumerate}[label=(\alph*)]
+\item The residual vector is $r=r^{c}+\Delta$, where $r^{c}$ is formed from the clean records alone and,
+given the covariates, has independent coordinates with mean zero and variance one, and
+\[
+  \lVert\Delta\rVert\;\le\;c_\varepsilon\sum_{g=1}^{G}\frac{m_g}{\sqrt{V_g^{c}}}
+  \;\le\;\frac{c_\varepsilon\,k}{\min_g\sqrt{V_g^{c}}},
+  \qquad c_\varepsilon=1+\frac{1}{8\varepsilon(1-\varepsilon)},
+\]
+whatever the values of the corrupted records.
+\item If $k\sqrt{G/n}\to0$, the rejection rate at level $\alpha$ tends to $\alpha$, uniformly over the
+values of the corrupted records. This holds for fixed $G$, where the condition reads $k/\sqrt n\to0$,
+and for growing $G$ under a mild condition on the shapes given in Section~S11 of the supplement.
+\item If $k\le\kappa\sqrt{n/G}$ for a constant $\kappa$, $n/G\to\infty$, and the outcomes of the corrupted records are independent given the covariates, the rejection rate is
+asymptotically at most $\Pr\{\chi^2_{d+1}(\lambda)>c_\alpha\}$, where $c_\alpha$ is the critical value
+of the test and $\chi^2_{d+1}(\lambda)$ is a noncentral chi-squared variable on $d+1$ degrees of freedom
+with noncentrality $\lambda=\kappa^2/\{\varepsilon(1-\varepsilon)\}$; for growing $G$ this needs the same condition as (b). The constant $c_\varepsilon$ of (a) does not enter, because the change in the binomial variance vanishes in the limit.
+\end{enumerate}
+\end{proposition}
+
+The groups are formed from the predictions, which do not depend on the outcomes, so given the covariates
+the clean records of each group give a sum of independent centred terms, whichever places the corrupted
+records take in the ranking; this is why $r^{c}$ keeps the null distribution. A corrupted record changes
+the numerator of its group residual by less than one and the binomial variance by at most $1/4$, which
+gives (a), and since $\lVert P_Zr\rVert$ and $\lVert P_Zr^{c}\rVert$ differ by at most
+$\lVert\Delta\rVert$, parts (b) and (c) follow from a Berry--Esseen bound for $r^{c}$ (Section~S11).
+
+The proposition measures the corrupted records against the spread $\sqrt{V_g}$ of a group sum, which is
+of order $\sqrt{n/G}$, so the level is governed by $k\sqrt{G/n}$; the share $k/n$ alone does not fix it.
+With ten groups the
+number of corrupted records that the guarantee covers grows like $\sqrt n$. At the default partition,
+where $G$ is about $n/25$, $k\sqrt{G/n}$ is about $k/5$ whatever the sample size, so the guarantee covers
+only a small fixed number of records and does not grow with $n$; twenty-five exaggerated records in
+$5000$ already give a rate of $0.151$ there (\tableref{tab:severity}). That table refits the model, so
+the proposition does not cover it, yet the same quantity orders all its rates for exaggerated
+covariates, which change the fit little: EDGE stays below $0.10$ in each of the thirteen cells with
+$k\sqrt{G/n}\le2$ and exceeds it only in cells above $2$, in all three of them in this table, at both partitions and both sample
+sizes. For the frozen predictions of \sectionref{sec:extval}, the decomposition in part (a), with
+$r^{c}$ replaced by its normal limit, gives rates of $0.065$ and $0.102$ with five reversed records in
+$1000$, at ten groups and at the default partition, and $0.099$ and $0.245$ with ten; the simulated rates
+were $0.065$, $0.104$, $0.082$ and $0.240$ (Section~S11). Record-level tests with unbounded shapes have
+no bound of this kind (Proposition~\ref{prop:bounded}).
+
+Parts (b) and (c) give EDGE in the external mode a robust level in the sense of
+\citet{heritier1994robust}: for a fixed number of groups and corrupted records making up a fraction
+$\kappa/\sqrt n$ of the sample, the excess over the nominal level is bounded by a quantity that depends
+on neither $n$ nor the wrong values, and that is of order $\kappa^2$ for small $\kappa$. When the model
+is refitted to data that contain the corrupted records, no bound of this kind can hold: one record with
+an extreme covariate and a contradicting outcome can pull the fitted slope towards zero
+\citep{croux2002breakdown}, and the fitted model is then wrong for the clean patients too. A rejection is
+the right answer in that case. \sectionref{sec:severity} shows that EDGE gives it once the damage is
+large, and keeps a low rate while the fit is nearly intact.
+
+The proposition places no condition on what is wrong in a corrupted record, so it covers a few wrong
+outcomes too. Its proof bounds the noncentrality in (c) by the square of
+$\sum_g\sum_{i\in K_g}|\delta_i|/\sqrt{V_g^{c}}$, where $K_g$ is the set of corrupted records in group
+$g$ and $\delta_i$ is the error of the prediction for record $i$ as recorded. Errors with the same sign
+add up, as when many events are missed among the patients of highest risk, and a calibration test should
+then react (\sectionref{sec:c1}).
+
+Part (a) holds for every statistic computed from the group residuals, the Hosmer--Lemeshow statistic
+among them, and the guarantee needs every group to keep a large binomial variance. Tests whose extreme
+groups are small, such as the Hosmer--Lemeshow test with groups of equal width, do not have it, and
+neither do tests that weight each record within its group by its covariates, since they are not
+functions of $r$. In development mode a further difference separates the two forms of EDGE. Both project
+$r$ onto the same shapes, but the unit form adds up the squared projections and allows for the fit only
+through the weights $\lambda_j$ of Theorem~\ref{thm:null}, whereas the score form divides each direction
+by the information left in it after the fit. One combination of the three cubic shapes lies almost in
+the span of the directions that the fit absorbs. In the base design with ten groups it keeps $1.5\%$ of
+its information ($\lambda_3=0.015$, against $0.97$ and $0.99$ for the other two), so whatever a corrupted
+record leaves in that direction enters the score form multiplied by about $67$ and the unit form at its
+raw size. With ten corrupted records in $1000$ this one direction carried a median of $72\%$ of the score
+statistic when the covariates were exaggerated and $97\%$ when they were reversed (Section~S10), and the
+score form is the form that corrupted records affect most (\sectionref{sec:whatprotects}). We describe
+this mechanism from these computations; it is not proved.
+
+\section{Simulation design}\label{sec:design}
+
+The scenarios, comparisons and decision rules of every study except the last three described below were written down before its final runs, and
+each specification was fixed by a cryptographic hash. The main study repeats, under these specifications,
+simulations that had been run before they were written. The specifications, the hashes and the $p$-values
+of every replicate of the pre-specified studies are in a public archive \citep{edge2_repro_2026}, which also
+holds the code and the results of every replicate of the studies added later. Section~S0 of the supplement lists
+the planned comparisons with their outcomes, and the five places where the analysis departs from the
+specifications. The studies of Sections~\ref{sec:whatprotects}, \ref{sec:robustest} (robust test)
+and~\ref{sec:extval} and the simulation of \sectionref{sec:streamcomp} were added after the main results were
+known, each under its own specification. The studies of the number of groups, of reversed covariates and of
+the robust fit were specified after the first results on corrupted records, each before its own data were
+computed. The studies of the damage to the fit, of a covariate screen and of the Bianco--Yohai fit
+(Sections~\ref{sec:severity}, \ref{sec:screen} and~\ref{sec:robustest}, and Section~S16 of the supplement)
+were run last, after all other results were known and without a specification fixed in advance.
+
+\subsection{Models}\label{sec:families}
+
+The fitted model is a logistic regression with one to three covariates. The data are generated from a
+truth that departs from it in one of six ways, which we call departure families:
+\begin{enumerate}
+\item \emph{symmetric tails}, where the true link has heavier or lighter tails than the logistic link on
+both sides (cauchit, $t_4$, and symmetric members of Stukel's family);
+\item \emph{asymmetric links}, which bend the calibration curve once (complementary log--log, log--log,
+and asymmetric members of Stukel's family);
+\item the \emph{Stukel symmetric family} at its published shape parameters;
+\item \emph{omitted terms}, where a quadratic term, an interaction or a covariate is left out;
+\item \emph{rough misfit}, where the calibration curve oscillates;
+\item \emph{off-index departures}, which do not act through the linear predictor.
+\end{enumerate}
+In the base design the covariates are $x$, uniform on $(-3,3)$, and $d$, Bernoulli with probability $0.5$, and
+the linear predictor is $0.6x+0.5d$. Its area under the ROC curve is about $0.77$. Two further regimes change
+this design: doubling the linear predictor gives high discrimination (about $0.89$), and subtracting $2.64$ gives
+$12\%$ events. Some scenarios use other covariates, such as a skewed covariate, two correlated normal covariates
+or the covariate $x$ alone, and the archive gives the generator of each. The sample size runs from $100$ to $50{,}000$. There are $131$ scenarios in which the model is correct and $158$ in which it
+is wrong. The number of replicates is between $500$, for the largest samples, and $10{,}000$, for the
+smallest.
+
+\subsection{Compared tests}\label{sec:comparators}
+
+\tableref{tab:tests} describes the tests. Every test is applied to the same data sets. Le Cessie's test,
+the projection test and BAGofT are slow, so they were run on $82$, $45$ and $32$ of the scenarios.
+Section~S12 of the supplement gives implementation details.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Tests compared with EDGE in the simulation study. ``HL'' stands for Hosmer--Lemeshow.}
+\label{tab:tests}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
+\toprule
+Test & Description \\ \midrule
+\multicolumn{2}{@{}l}{\emph{Tests on groups}} \\
+HL & Sum of squared group residuals \citep{hosmer1980goodness}; ten groups and the default partition. \\
+HL, corrected & HL with the first-order correction of \citet{osius1992normal} and
+\citet{farrington1996}. \\
+HL, equal width & HL with ten risk groups of equal width instead of equal frequency. \\
+Pigeon--Heyse & HL with a variance adjustment in each group \citep{pigeon1999b}; ten groups. \\
+Tsiatis, Xie & Tests on ten clusters formed by the $K$-means method in covariate space, not on the risk
+\citep{Tsiatis1980,xie2008increasing}. \\[2pt]
+\multicolumn{2}{@{}l}{\emph{Record-level tests}} \\
+Stukel & Score test for two extra link parameters (the \emph{joint} test), its one-parameter symmetric version, and the
+likelihood-ratio version \citep{stukel1988generalized}. \\
+Cubic calibration & Logistic regression of the outcome on the fitted linear predictor, its square and its cube;
+likelihood-ratio test of the last two terms \citep{pregibon1980goodness}. \\
+GiViTI belt & Polynomial calibration curve with a degree selected from the data
+\citep{nattino2014new,nattino2015new}. \\[2pt]
+\multicolumn{2}{@{}l}{\emph{Smoothing and resampling tests}} \\
+le Cessie & Residuals smoothed by a kernel in covariate space \citep{le1991goodness,le1995goodness}. \\
+Projection & Cumulative sums of residuals along projections of the covariates, with $250$ bootstrap
+samples \citep{liu2024comprehensive,escanciano2006consistent}. \\
+BAGofT & Groups learned on one part of the data and tested on the other, over repeated splits
+\citep{BAGofT2019}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Corrupted records}\label{sec:contamination-design}
+
+The studies of corrupted records use the base design above. In each replicate we corrupt $x$ in $k$ of the $n$ records, chosen at random, with $n=1000$ or $5000$ and $k/n$ between $0.1\%$ and
+$1\%$. There are two main errors. An \emph{exaggerated covariate} is multiplied by four. A \emph{reversed
+covariate} is multiplied by $-4$, which is a sign error. The true values of $x$ lie between $-3$ and $3$, so
+three quarters of the corrupted values fall outside this range and the largest are near $12$ in absolute value. In both cases the outcome is still drawn at the
+true covariate, so the prediction is wrong and the outcome is right. Three further errors are examined
+briefly: missed events, where the $k$ records of highest risk have their outcome set to zero; a unit
+error, where the covariate is divided by ten; and duplicated records, where the $k$ records of highest
+risk are copied over others.
+
+In these designs $H_0^{*}$ holds, so a rejection is a false alarm in the sense of
+\sectionref{sec:hypotheses} as long as the fit stays close to the truth for the clean records. The
+question differs from classical measurement error, where every covariate value is observed with noise
+\citep{carroll2006measurement}. Following the specification, we say that a test
+\emph{tolerates} a corruption when its false-alarm rate stays below $0.10$, twice the nominal level. The
+tables report every rate, so that a stricter limit can be applied. Where a conclusion depends on whether a
+rate is below $0.10$, we pooled the replicates of \tableref{tab:severity} with $2000$ fresh ones and give a
+$95\%$ interval (Section~S16).
+
+\subsection{Power comparisons}\label{sec:reading}
+
+Every test is run at the $5\%$ level. Power is \emph{size-adjusted}: each test uses the critical value that
+gives it exactly $5\%$ rejections in its own matched null scenario. Two tests are compared on the same
+replicates with an exact McNemar test and Holm's correction. A test \emph{leads or ties} another when its
+size-adjusted power is no more than $0.01$ below that of the other. A replicate in which a test returns no
+$p$-value counts as a non-rejection.
+
+\needspace{12\baselineskip}
+\section{Power on clean data}\label{sec:power}
+
+\subsection{Size}\label{sec:size}
+
+The size of a test is its rejection rate when the model is correct. Over the $131$ null scenarios the median
+size of every basis, in either form, is between $0.048$ and $0.050$, and the range over scenarios is
+$0.013$ to $0.064$. We say that a form fails in a scenario when its size is more than three Monte Carlo
+standard errors from the nominal level, checked at the $5\%$ and at the $1\%$ level. The unit form fails in one scenario
+with the cubic basis, in one with the symmetric basis and in three with the Stukel basis. The score form
+fails in four scenarios with the cubic basis and in ten with the Stukel basis. No form passed everywhere, and
+the rule fixed in advance then kept the unit form.
+
+No basis is best against every departure. The cubic basis leads on asymmetric links and off-index
+departures, and the symmetric basis leads on symmetric tails and rough misfit. Averaged over the six
+families the cubic basis has the highest power, $0.452$ against $0.442$ for
+the Stukel basis and $0.425$ for the symmetric basis, and it is our default
+(Section~S13 of the supplement).
+
+\subsection{Partition}\label{sec:verdicts}
+
+On clean data a finer partition helps EDGE. The default partition leads or ties the ten-group partition
+in $155$ of the $158$ scenarios, and its mean size-adjusted power is $0.017$ higher. We also compared EDGE
+with the best of four other grouped tests (HL, its corrected and equal-width versions, and the
+Pigeon--Heyse test). At the default partition EDGE leads or ties in all $21$ scenarios that the
+specification selected as informative, that is, neither undetectable nor saturated. With ten groups for
+every test it does so in $17$ of $19$.
+
+\subsection{Record-level tests}\label{sec:recordlevel}
+
+EDGE has nearly the same power as Stukel's joint score test. Its mean power is within $0.02$ in every
+departure family, and $0.011$ lower over all $158$ scenarios (Monte Carlo $95\%$ interval $0.010$ to
+$0.013$). Stukel's one-parameter test was designed for symmetric tails, and there it is ahead of the cubic
+basis by $0.062$. The symmetric basis in its score form closes this gap, with a mean difference of
+$0.002$.
+
+The comparison with the GiViTI belt depends on the departure. EDGE leads on symmetric tails by $0.105$ on
+average. The belt leads on asymmetric links by $0.075$, and it leads in scenarios with $12\%$ events, by
+up to $0.152$. When events are scarce, or when the calibration curve has a single smooth bend, a
+polynomial fitted to the whole risk scale uses information that grouping averages away.
+
+\subsection{Smoothing and resampling tests}\label{sec:rivals}
+
+On the $20$ scenarios with a wrong link or wrong tails and $n$ between $380$ and $1000$, EDGE leads or ties le Cessie's test in $19$,
+the projection test in $17$ and BAGofT in $18$. Its mean size-adjusted power is $0.451$ against $0.314$ for
+le Cessie's test on the same $500$ replicates, and $14$ of the differences in its favour remain significant after
+Holm's correction. The exception is a calibration curve that crosses the diagonal twice. There le Cessie's test
+rejects in $496$ of $500$ replicates and the projection test in $478$, against $37$ for EDGE, and BAGofT
+rejects in $155$ of $200$ against $18$.
+
+These tests are also stronger when the departure does not act through the fitted risk. Le Cessie's test
+leads in $19$ of $27$ scenarios with an omitted interaction, and the projection test on all four
+continuous interactions. For an omitted quadratic term EDGE leads or ties le Cessie's test in $18$ of $21$
+scenarios. For the fastest oscillation and for a sawtooth curve BAGofT reaches a power of $1.000$ and
+$0.805$, and EDGE only $0.295$ and $0.045$. Three smooth shapes cannot follow a fast oscillation.
+
+\subsection{All scenarios}\label{sec:census}
+
+Over all $158$ scenarios the size-adjusted power of EDGE is $0.064$ higher than that of the
+Hosmer--Lemeshow test with ten groups (Monte Carlo $95\%$ interval $0.063$ to $0.066$). The gain is $0.18$
+on asymmetric links and symmetric tails, $0.13$ on the Stukel symmetric family and $0.07$ on omitted
+terms. On rough misfit EDGE loses $0.46$. It is about level with Stukel's joint test ($-0.011$), Stukel's
+one-parameter test ($-0.007$), the cubic calibration test ($-0.008$) and the belt ($+0.015$). The tests of
+Tsiatis and Xie, which group on the covariates, account for $20$ of the $26$ scenarios with an omitted
+term, rough misfit or an off-index departure in which another grouped test beats EDGE. Section~S9 of the
+supplement shows every scenario.
+
+\figureref{fig:cost} combines power, protection and computing time. On the twenty scenarios of panel (a)
+the cubic calibration test has power $0.477$, Stukel's joint test $0.446$ and EDGE $0.440$. (The value
+$0.451$ in \sectionref{sec:rivals} uses only the $500$ replicates shared with le Cessie's test.) The first two
+lose their significance level with a single corrupted record in a thousand, as the next section shows.
+At the default partition EDGE is at the limit of $0.10$ with ten exaggerated
+records ($0.097$ here and $0.101$ in \sectionref{sec:whatprotects}). Among the tests below this limit in the figure, it has the highest power. With ten groups it
+reaches $0.411$, against $0.267$ for the Hosmer--Lemeshow test and $0.314$ for le Cessie's test.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Fig15_cost}
+\caption{Power, protection and computing time. (a) Mean size-adjusted power on clean data over the twenty
+scenarios on which all eight tests were run, against the false-alarm rate with ten exaggerated records in
+$1000$. The shaded strip is below $0.10$, and each label gives the median time for one data set at
+$n=1000$. The two resampling tests were not run with corrupted records in this design. (b) Median time
+against sample size on one core, both axes logarithmic. EDGE is shown at the default partition and at ten
+groups.}
+\label{fig:cost}
+\end{figure}
+
+\section{False alarms under corrupted records}\label{sec:contamination}
+
+\subsection{Exaggerated covariates}\label{sec:c1}
+
+\tableref{tab:severity} gives the false-alarm rates, and Section~S6 of the supplement those of further
+tests. The fitted model itself is hardly changed by
+exaggerated covariates. The mean absolute distance between fitted and true risk of the clean records,
+the integrated calibration index of \citet{austin2019ici}, is $0.0191$ without corruption and $0.0205$ with ten corrupted records in $1000$. \tableref{tab:damage} gives this index and the ratio of the fitted to the true slope for every setting. A test that rejects here is reacting to a few records and not
+to the model that is used for everyone else.
+
+One corrupted record in a thousand is enough to affect every record-level test. The false-alarm rate is
+$0.121$ for Stukel's joint test, $0.127$ for the cubic calibration test and $0.089$ for the belt. For EDGE
+it is $0.056$. With ten corrupted records Stukel's joint test rejects a correct model in $63\%$ of
+replicates and EDGE in $9.7\%$. Pooled with $2000$ fresh replicates, the rate of EDGE is $0.096$ at the
+default partition ($95\%$ interval $0.086$ to $0.107$) and $0.069$ with ten groups ($0.060$ to $0.078$).
+All tests keep their level in the same design without corruption.
+
+Tests that pool over many records are protected, as \sectionref{sec:mechanism} predicts. With ten
+corrupted records the rate is $0.077$ for le Cessie's test, $0.058$ for the Hosmer--Lemeshow test with ten groups and
+$0.037$ for the Pigeon--Heyse test, which is conservative throughout. Tests whose extreme groups are small
+are not protected. The equal-width Hosmer--Lemeshow test reaches $0.592$, Tsiatis's test $0.542$ and Xie's
+test $0.606$. The two resampling tests were examined only in a small study with $100$ replicates per
+scenario, in which a rise of a few points could not be seen (Section~S3 of the supplement). With three records
+in $500$ multiplied by eight, the projection test reached $0.22$ and EDGE with the symmetric basis $0.20$, while
+BAGofT and EDGE with the cubic basis showed no rise. The projection test also accumulates residuals, so
+cumulative sums did not protect it here.
+
+\input{tables/tab_severity}
+
+The other errors behave differently. When ten events in a thousand are missed, every test rejects more
+often, EDGE in $0.667$ of replicates and Stukel's test in $0.718$. This is the desired behaviour, since the
+observed event rates really are wrong. A unit error that makes the covariate ten times smaller does not
+affect any test when the model is correct, and duplicated records leave every rate between $0.040$ and $0.071$ (Section~S2 of the
+supplement).
+
+\subsection{Source of the protection}\label{sec:whatprotects}
+
+To find out which feature of EDGE protects it, we compared it with variants that lack one feature each, with
+ten exaggerated records in $1000$. Each comparison uses the same data sets for both tests. Except for the score form
+below, the studies of this section, \sectionref{sec:partition} and \sectionref{sec:robustest} drew their own data sets, so the
+rates of EDGE there differ from those of \tableref{tab:severity} by Monte Carlo error.
+
+Removing the groups removes the protection. A score test for the same three cubic shapes, applied to
+single records, rejects in $0.641$ of replicates, against $0.101$ for EDGE at the default partition and
+$0.066$ with ten groups (Section~S10 of the supplement). These shapes are polynomials in the predicted risk
+and are therefore bounded, which is not sufficient by itself. Changing the weights removes the protection as well. On the
+data sets of \tableref{tab:severity}, the score form of EDGE, which uses the same groups and shapes but
+divides each direction by the information left in it after the fit (\sectionref{sec:fixedmodel}),
+rejects with ten groups in $0.463$ of replicates, against $0.085$ for the unit form. The weighted grouped tests of \citet{hosmer2002goodness},
+which weight each record within its group, reach $0.18$ and $0.27$, and $0.68$ and $0.82$ when the ten
+covariates are reversed instead (Section~S10). The protection of EDGE thus comes from groups that hold
+many clean records, equal weights within each group, and a statistic that does not divide by the
+information left after the fit.
+
+Influence diagnostics did not help. Removing records with large influence diagnostics
+\citep{pregibon1981logistic,hosmer2013applied} made every test reject a correct model in more than $0.95$
+of replicates under the usual limits, because the rule removes the records whose outcomes are least
+likely under the model. A milder rule removed no record at all.
+
+The results were similar in a design with more covariates. With twelve covariates, $n=2000$ and ten reversed records, EDGE with ten groups has a rate of
+$0.048$ and Stukel's test of $0.315$.
+
+\subsection{Number of groups and number of wrong records}\label{sec:partition}
+
+The share of corrupted records does not determine the false-alarm rate. Five records in $1000$ and
+twenty-five in $5000$ are both $0.5\%$, but at the default partition EDGE rejects in $0.048$ and $0.152$
+of replicates. We had predicted that EDGE at the default partition would keep its level up to $0.5\%$, and at
+$n=5000$ it did not. What matters is how many clean records share a group with the corrupted ones.
+Proposition~\ref{prop:frozen} makes this precise for a fixed model: the level is governed by
+$k\sqrt{G/n}$, which at the default partition is $1$ for five records in $1000$ and $5$ for twenty-five
+in $5000$.
+\figureref{fig:partition} varies the number of groups on fixed data sets. At $n=5000$ with fifty
+corrupted records the rate is $0.094$ with ten groups and $0.726$ with two hundred.
+
+The numbers of records explain the difference through \eqref{eq:twomoments}. Corrupted covariates produce extreme
+predictions, so they collect in the first and the last group. At the default partition a group holds
+twenty-five records whatever the sample size. Fifty corrupted records in $5000$ put on average $17.8$ into
+the top group, which leaves about seven clean ones. With ten groups the top group holds $500$ records, of
+which $19.9$ are corrupted.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Fig12_partition}
+\caption{False-alarm rate of EDGE under a correct model with $k$ exaggerated records, against the number
+of risk groups, for (a) $n=1000$ and (b) $n=5000$. The shaded area lies below $0.10$, the dotted line marks
+the default partition and the dashed grey line is the result without corruption.}
+\label{fig:partition}
+\end{figure}
+
+\subsection{Reversed covariates}\label{sec:severity}
+
+A sign error is more harmful, because the prediction is reversed and most outcomes then contradict it. The
+lower half of \tableref{tab:severity} shows that EDGE at the default partition tolerates two reversed
+records in $1000$ and five in $5000$. With ten groups it tolerates five in $1000$ and ten in $5000$. Pooled
+with $2000$ fresh replicates, the four rates behind these statements are $0.064$, $0.067$, $0.086$ and
+$0.072$, each with a $95\%$ interval below $0.10$. With
+ten reversed records in $1000$ the rate is $0.182$ with ten groups. The Hosmer--Lemeshow test with ten
+groups is better protected at this point ($0.099$), at the price of lower power ($0.267$ against $0.411$ in
+\sectionref{sec:census}). The symmetric basis behaves unexpectedly: under sign errors it is better
+protected at the default partition than with ten groups, and \eqref{eq:twomoments} does not explain this.
+The order of grouped and record-level tests is the same as before. One reversed record in a thousand
+gives a rate of $0.054$ for EDGE, $0.364$ for Stukel's joint test, $0.389$ for the cubic calibration test
+and $0.268$ for the belt.
+
+Reversed covariates also damage the fitted model, and \figureref{fig:damage} shows how the tests respond
+as the damage grows. Ten records in $1000$ have $x$ multiplied by $m$, from $-1$ to $-40$, and each
+rejection rate is plotted against the calibration index of the clean records, which is $0.019$ without
+corrupted records. While the fit is nearly intact EDGE with ten groups stays close to the nominal level:
+at $m=-2$, where the index is $11\%$ above its clean value, it rejects in $0.077$ of data sets and
+Stukel's test already in $0.58$. Once the fit is clearly damaged EDGE rejects. At $m=-6$, where the index
+is twice its clean value, it rejects in $0.68$ of data sets at the default partition and $0.56$ with ten
+groups, at $m=-10$ in $0.95$ and $0.94$, and from $m=-15$ on in at least $0.988$; the Hosmer--Lemeshow
+test with ten groups reaches only $0.25$ at $m=-6$. A rejection there points to a fitted model that is
+wrong for clean patients as well. Between the two regions lies a middle zone. At $m=-4$, the reversed
+covariate of \tableref{tab:severity}, the slope is $14\%$ too small and the index $50\%$ above its clean
+value (Section~S16), and EDGE rejects in $0.39$ of data sets at the default partition and $0.21$ with ten groups. The calibration index also contains estimation noise, which shrinks as $n$ grows, so the slope ratio is the measure of damage that does not depend on the sample size. With fifty reversed records in $5000$ the slope is too small by the same amount as here (ratio $0.858$ against $0.861$, \tableref{tab:damage}), and EDGE rejects in $1.000$ of data sets at the default partition and $0.906$ with ten groups. The damage is the same; the larger sample detects it, as it would any real misfit of that size.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.82\textwidth]{Fig16_damage}
+\caption{Rejection rate at the $5\%$ level against the calibration index of the fitted model on the clean
+records (logarithmic scale), when ten of $1000$ records have $x$ multiplied by $m$ (top axis) and the
+outcome is drawn at the true $x$. Base design, $2000$ data sets for each $m$. The dashed vertical line is
+the index without corrupted records, and the dotted lines mark $0.05$ and $0.10$.}
+\label{fig:damage}
+\end{figure}
+
+The choice between the two partitions is therefore a choice between power and protection. Ten groups cost
+$0.017$ in mean power, and more when the misfit is confined to the extreme risks. When the true risk of
+the top $2\%$ of patients is $40\%$ below the prediction, the size-adjusted power at $n=1000$ is $0.42$ at
+the default partition and $0.19$ with ten groups. The partition should be fixed in the analysis plan,
+and \code{edge.gof} then called with that number of groups (\sectionref{sec:software}).
+Running both and reporting the more convenient result would bring back the dependence on the number of
+groups that affects the Hosmer--Lemeshow test.
+
+\subsection{Covariate screening}\label{sec:screen}
+
+In these designs three quarters of the corrupted values lie outside the range of $x$, so the first check an
+analyst would run, a range check of the covariates, finds some of them. A screen that uses the covariates
+only, and never the outcomes, does not change the null distribution of a test on clean data, because the outcomes of the records it keeps still follow the model given their covariates \citep{ebrahim2026deepgof}. We removed the records whose recorded $x$ lies outside Tukey's fences, $1.5$
+interquartile ranges beyond the quartiles, refitted the model and tested again, on the fresh data sets of
+\tableref{tab:damage}. In the base design the fences lie near $\pm6$. The screen removed no clean record and
+about half of the corrupted ones, and it brought the fitted slope back to within $2.5\%$ of the truth at
+$n=1000$. The corrupted values that it keeps lie inside the fences, many of them beyond the range of the
+clean data.
+
+\input{tables/tab_damage}
+
+After the screen EDGE is still better protected than Stukel's test. With ten reversed records in $1000$
+the screened rates are $0.226$ for Stukel's test, $0.070$ for EDGE at the default partition and $0.053$
+for EDGE with ten groups. With ten exaggerated records they are $0.110$, $0.056$ and $0.050$, and with
+fifty reversed records in $5000$ they are $0.594$, $0.190$ and $0.076$. Over the sixteen corrupted
+settings the screened Stukel test exceeds $0.10$ in six, EDGE at the default partition in one and EDGE
+with ten groups in none. With one or two wrong records in $1000$ the screened Stukel test is close to EDGE ($0.063$ to $0.076$); with five it reaches $0.084$ and $0.137$, against at most $0.062$ for EDGE.
+
+Errors that stay within the range of a covariate pass any range check. We examined three of them, in up
+to twenty records in $1000$: a reversed sign of $x$, a value of $x$ replaced by a new draw from its own
+distribution, and a flipped binary covariate $d$. They leave the fit nearly intact, with a slope ratio of
+$0.949$ or more, and every test, Stukel's included, keeps a rate between $0.040$ and $0.064$
+(Section~S16). The protection of EDGE therefore matters for errors that produce extreme recorded values,
+including those that a screen leaves in the data. With a normal covariate, $x\sim N(0,1.5^2)$, the order
+of the tests is the same as in the base design: with ten reversed records in $1000$ EDGE rejects in
+$0.302$ of data sets at the default partition and $0.130$ with ten groups, against $0.929$ for Stukel's
+test. The screen then brings every test to $0.059$ or less, but it also removes about seven clean records
+per $1000$, patients with genuinely extreme values (Section~S16).
+
+\subsection{Power with corrupted records}\label{sec:cost}
+
+Corrupted records can also hide a real misfit that lies in the same extreme groups. We measured this with
+the critical value taken from the corrupted null scenario, which an analyst cannot know. Against a
+complementary log--log truth at $n=1000$ the power of EDGE falls from $0.826$ on clean data to $0.771$ with
+one exaggerated record and $0.648$ with ten. Against a probit truth at $n=5000$ it falls from $0.278$ to
+$0.207$ with ten. With twenty-five exaggerated records in $5000$, beyond the range that the default
+partition tolerates, the power against the probit truth is $0.045$, so no power is left.
+
+\subsection{Robust alternatives}\label{sec:robustest}
+
+A robust fit followed by an ordinary test did not help. After the quasi-likelihood fit of
+\citet{cantoni2001robust} with Huber weights, which does not down-weight extreme covariates, five of ten
+tests no longer kept their level on clean data, and none of the other five had fewer false alarms
+(Section~S4 of the supplement).
+
+The weighted Bianco--Yohai fit \citep{bianco1996robust,croux2003implementing} also down-weights extreme
+covariates, and it reduces the damage: with ten reversed records in $1000$ its slope ratio is $0.945$,
+against $0.859$ for maximum likelihood on the same data sets (Section~S16). We applied EDGE to its risks
+with the covariance \eqref{eq:omega} of a maximum-likelihood fit, an approximation that kept the level on
+clean data ($0.050$ at the default partition and $0.051$ with ten groups). With ten reversed records EDGE
+then rejects in $0.329$ and $0.108$ of data sets, against $0.398$ and $0.192$ after maximum likelihood;
+with ten exaggerated records the rates do not change ($0.094$ and $0.063$). In the same design the
+covariate screen of \sectionref{sec:screen} gave $0.070$ and $0.053$ with ten reversed records. The
+external mode is not a valid test for risks fitted to the same data: on clean data it rejected in $0.007$
+of data sets.
+
+We also compared EDGE with a robust test, the quasi-deviance test of \citet{cantoni2001robust} for the two
+extra parameters of Stukel's model, in the form that down-weights records with high leverage. It tolerates one or
+two corrupted records. With ten exaggerated records in $1000$ its rate is $0.168$, and with ten reversed
+ones $0.789$. The rates of EDGE with ten groups on the same data are $0.063$ and $0.192$. On clean data the
+robust test has power $0.610$ against a complementary log--log truth, and EDGE with ten groups $0.779$ (Section~S14 of the
+supplement).
+
+\section{External validation study}\label{sec:extval}
+
+In external validation the usual tests are the recalibration test of \citet{cox1958}, which tests the
+intercept and slope of a logistic regression of the outcome on the predicted logit, the $z$ statistic of
+\citet{spiegelhalter1986probabilistic}, which compares the mean squared prediction error with its
+expectation, and the GiViTI belt. The test of \citet{sadatsafavi2024nonparametric} is more recent. It
+orders the records by predicted risk and combines a test of the mean prediction error with a
+Brownian-bridge test of the partial sums of the errors. It uses no groups and no resampling. We compared these tests with EDGE in one design with five
+independent standard normal covariates (intercept $-0.5$, slopes $0.5$, $0.8$, $0.6$, $0.4$ and $0.3$) and ten departures, which include a shift in the overall risk, a wrong slope, and a U-shaped, a
+threshold or an interaction term missing from the frozen model (Section~S7 of the supplement). The comparison with the test of
+\citeauthor{sadatsafavi2024nonparametric} was added after the rest of the study, under its own
+specification fixed in advance.
+
+\tableref{tab:extsummary} summarises the results for EDGE with ten groups. On average EDGE, the belt and Cox's test
+have nearly the same power. The averages hide the differences between departures. Cox's test is better against a
+shift in the overall risk and against an omitted threshold term, by up to $0.14$. EDGE is better against a
+U-shaped term and an interaction, by up to $0.21$. EDGE is ahead of the cumulative-sum test by $0.035$ on
+average (Monte Carlo $95\%$ interval $0.028$ to $0.042$). The cumulative-sum test is ahead on shifts and on
+threshold terms, by $0.066$ each, and EDGE on U-shaped terms ($0.118$) and interactions ($0.167$).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{External validation: mean size-adjusted power over ten departures, and false-alarm rate with ten
+reversed records in $1000$.}
+\label{tab:extsummary}
+\begin{tabular}{lcc}
+\toprule
+Test & Mean power & False-alarm rate \\ \midrule
+EDGE, ten groups & 0.415 & 0.082 \\
+GiViTI belt & 0.420 & 0.347 \\
+Cox recalibration & 0.410 & 0.158 \\
+Sadatsafavi--Petkau & 0.380 & 0.052 \\
+Hosmer--Lemeshow, ten groups & 0.335 & 0.076 \\
+Spiegelhalter $z$ & 0.271 & 0.090 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Protection against corrupted covariates is not unique to EDGE here. The cumulative-sum test stays between
+$0.035$ and $0.055$ in all eight corrupted settings, which is better than EDGE against sign errors. It also
+pools the records, along the whole risk scale instead of in groups. The advantage of EDGE in external
+validation is its power against U-shaped and interaction departures.
+
+\section{Computation}\label{sec:computation}
+
+\subsection{Algorithm}\label{sec:algorithm}
+
+The test starts from a fitted logistic regression and has five steps.
+\begin{enumerate}
+\item Rank the records by fitted risk and assign the record of rank $R_i$ to group $\lceil R_iG/n\rceil$.
+\item In one pass over the records compute $O_g$, $E_g$, $V_g$, $\pibar_g$ and the rows of $U$ for every
+group, and the residuals $r_g$ from \eqref{eq:resid}.
+\item Evaluate the $d$ shapes at the group means and orthogonalise the columns of $Z$. Compute $S$ from
+\eqref{eq:stat}.
+\item Compute the $d\times d$ matrix $Z^\top\Omega Z=Z^\top Z-(Z^\top U)(X^\top WX)^{-1}(U^\top Z)$ and the
+eigenvalues $\lambda_j$ of $(Z^\top Z)^{-1}Z^\top\Omega Z$.
+\item Let $c=\sum_j\lambda_j^2/\sum_j\lambda_j$ and $\nu=(\sum_j\lambda_j)^2/\sum_j\lambda_j^2$. The
+$p$-value is $\Pr(\chi^2_\nu>S/c)$.
+\end{enumerate}
+In the external mode $\Omega=I_G$, the matrix $X$ is not needed, and the $p$-value is
+$\Pr(\chi^2_{d+1}>S)$.
+
+Given the fit, the cost is $O(n\log n+np^2)$: the first term is the sort and the second the information
+matrix. Step 4 never forms the $G\times G$ matrix $\Omega$, which matters at the default partition, where
+$G$ is proportional to $n$.
+
+\subsection{Computing time}\label{sec:noresampling}
+
+We timed all tests on one core of an AMD Ryzen 9 3900X processor. At $n=1000$ EDGE takes $2$
+milliseconds, about the same as the Hosmer--Lemeshow test ($2$), Stukel's joint test ($1$), the cubic
+calibration test ($5$) and the belt ($9$). At $n=100{,}000$ it takes $43$ milliseconds. The other classes of tests are
+slower. The projection test takes $35$ seconds at $n=1000$, with $250$ bootstrap samples, and BAGofT, which fits the model
+$10{,}100$ times at its default settings, takes $392$ seconds. Le Cessie's test in its published form
+multiplies $n\times n$ matrices, and takes $5.6$ seconds at $n=1000$ and $21$ minutes at $n=5000$, where
+EDGE takes $4$ milliseconds.
+
+The times for EDGE are for an implementation that follows the five steps above and is in the archive. Version 3.1.0 of the package on CRAN forms $\Omega$
+explicitly. It gives the same results up to rounding and is $11$ times slower at $n=100{,}000$ ($0.47$
+seconds).
+
+\subsection{Updating}\label{sec:streamcomp}
+
+A deployed model can be monitored by replacing the equal-frequency groups with fixed limits
+$0<c_1<\dots<c_{G-1}<1$, chosen from reference predictions before any outcome is seen. The external mode
+then depends on the data only through $O_g$, $E_g$, $V_g$ and the group size. When a new patient arrives,
+four numbers are updated and no earlier record is needed. The result is the same for every order of
+arrival, and sums from different sites can be added. Section~S8 of the supplement proves that the
+chi-squared reference remains valid as the groups grow, however unequal they become. In a simulation with
+ten groups the significance level was $0.047$ after $10{,}000$ patients and $0.054$ after $100{,}000$. This applies to one
+test at a chosen time. Testing ten times at $5\%$ and stopping at the first rejection gave a false-alarm
+rate of $0.21$, and testing ten times at $0.5\%$ gave $0.030$. Methods designed for continuous monitoring
+include risk-adjusted cumulative sum charts \citep{steiner2000cusum,grigg2004overview} and detectors of
+calibration drift \citep{davis2020drift,feng2024monitoring}.
+
+\subsection{Software}\label{sec:software}
+
+The \proglang{R} package \pkg{ebrahim.gof} \citep{ebrahim2025gof} implements the test. For a fitted binomial
+\code{glm} object \code{fit},
+\begin{Code}
+edge.gof(fit)
+edge.gof(fit, G = 10)
+edge.gof(fit, basis = "sym", weights = "score")
+\end{Code}
+run EDGE at the default partition, with ten groups, and with the symmetric basis in its score form. The
+first call also prints the result with ten groups as a check. When the partition has been fixed in the
+analysis plan, as \sectionref{sec:severity} advises, the call should give that number of groups, and only
+its result should be reported. For outcomes \code{y} and frozen predictions \code{p},
+\begin{Code}
+edge.gof(y, predicted_probs = p, external = TRUE, G = 10)
+run.all.external(y, p)
+\end{Code}
+run the external mode alone and together with the other tests for external validation. The function
+\code{run.all.gof()} applies the tests of \tableref{tab:tests} to one fit, and \code{edge.stream()}
+keeps the sums of \sectionref{sec:streamcomp}.
+
+\section{Hospital readmission data}\label{sec:realdata}
+
+\subsection{Data and model}
+
+The Diabetes 130-US hospitals data \citep{strack2014impact,clore2014uci} describe $101{,}766$ hospital
+admissions of patients with diabetes at $130$ hospitals over ten years. The outcome is readmission
+within thirty days. Following \citet{strack2014impact} we keep the first admission of each patient and
+exclude admissions that ended in death or discharge to hospice. We also exclude three records with
+unknown sex. This leaves $69{,}987$ patients.
+
+We split the patients at random into two halves, fitted a logistic regression on the first (the
+\emph{development half}, $34{,}993$ patients) and kept its predictions for the second (the
+\emph{validation half}, $34{,}994$ patients). The covariates are age, sex, length of stay, the numbers of
+laboratory procedures, other procedures, medications and diagnoses, the numbers of outpatient, emergency
+and inpatient visits in the preceding year, insulin use in four levels, a change of diabetes medication,
+and any diabetes medication. The model was not tuned to fit well or badly. Its area under the ROC curve on
+the validation half is $0.60$.
+
+\subsection{Development half}\label{sec:realpartition}
+
+\figureref{fig:diabetes}(b) shows the $p$-values as the number of groups grows from $10$ to $2000$. EDGE
+rejects at every partition, with $p$-values between $4\times10^{-5}$ and $7\times10^{-4}$. The
+Hosmer--Lemeshow test rejects with ten groups ($p=0.041$) and at no finer partition, where its $p$-values
+lie between $0.10$ and $0.50$. Two analysts who chose ten and fifty groups would reach opposite conclusions
+about the same model with the Hosmer--Lemeshow test, and the same conclusion with EDGE.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Fig10_diabetes}
+\caption{Hospital readmission data. (a) Validation half with the frozen model: observed readmission rate
+against mean predicted risk in ten groups of equal frequency. (b) Development half: $p$-values of EDGE, the
+Hosmer--Lemeshow test and its corrected version (labelled Farrington) against the number of groups. The dotted line is $0.05$.}
+\label{fig:diabetes}
+\end{figure}
+
+\subsection{Validation half}\label{sec:realvalidation}
+
+The predictions are now frozen and EDGE is used in its external mode. It rejects at every partition, with
+$p$-values between $3\times10^{-8}$ and $1\times10^{-4}$. The recalibration test of \citet{cox1958} and
+\citet{Miller1991} also rejects ($p=0.001$), with a calibration slope of $0.85$, and so does the belt
+($p=1.5\times10^{-8}$). The Hosmer--Lemeshow test rejects at five of the eight partitions.
+
+\figureref{fig:diabetes}(a) shows the reason. The risk is over-predicted in the tenth (highest) and the second
+group, and under-predicted by $1.0$ to $1.5$ percentage points in groups three, five, six and nine. This
+is mainly a curvature (Section~S15 of the supplement). If the grouped test is restricted to the intercept and slope, it does not reject at any partition
+($p$ between $0.08$ and $0.34$). The miscalibration is small, with an integrated calibration index of
+$0.007$. With $35{,}000$ patients the tests detect it, and whether it matters clinically is a separate
+question \citep{nattino2020assessing,vancalster2019}.
+
+\subsection{Corrupted covariates}\label{sec:realcorrupt}
+
+We used the same data to see what plausible errors do in a real cohort. The outcomes of the validation
+half were drawn from the frozen model, so that the model is correct by construction. We then multiplied
+the number of previous inpatient admissions by four in $k$ randomly chosen records, recomputed the
+predictions of these records and kept their outcomes. This covariate has the largest coefficient in the
+model ($0.38$). Only $12\%$ of the patients have a previous admission, so when $100$ records are chosen about
+twelve actually change. Four previous admissions is a plausible value, and a range check would not find
+the error.
+
+\begin{table}[!htbp]\centering\small
+\caption{False-alarm rate in the validation half ($n=34{,}994$) when $k$ records have the number of previous
+inpatient admissions multiplied by four and the model is otherwise correct by construction. The grouped
+tests are in the external mode; $500$ replicates for each $k$.}
+\label{tab:cohortcorrupt}
+\begin{tabular}{rccccc}\toprule
+ & \multicolumn{2}{c}{EDGE} & Hosmer--Lemeshow & Stukel & Cubic \\ \cmidrule(lr){2-3}
+$k$ & default ($G=1400$) & $G=10$ & $G=10$ & joint & calibration \\ \midrule
+0   & 0.050 & 0.044 & 0.048 & 0.050 & 0.042 \\
+10  & 0.042 & 0.042 & 0.050 & 0.102 & 0.080 \\
+50  & 0.086 & 0.060 & 0.060 & 0.254 & 0.198 \\
+100 & 0.080 & 0.054 & 0.048 & 0.448 & 0.314 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\tableref{tab:cohortcorrupt} shows that about twelve changed values among $34{,}994$ patients raise the
+false-alarm rate of Stukel's test to $0.448$ and that of the cubic calibration test to $0.314$. EDGE stays below $0.09$
+at the default partition and near $0.05$ with ten groups. We had first made the same
+error in the number of laboratory procedures, which has a small coefficient, and no test was affected. The
+number of inpatient admissions was then chosen, by a rule fixed before the second experiment, as the
+covariate most likely to show an effect.
+
+\section{Discussion}\label{sec:discuss}
+
+\subsection{Main findings}
+
+A few wrong covariate values can make common calibration tests reject a logistic model that is correct
+for the patients. These tests then report an error in the records as an error in the model. The tests
+at risk include those in which each record enters with a weight of its own, among them Stukel's test, the
+cubic calibration test and the GiViTI belt. These tests gain power by not grouping. Grouped tests with small
+extreme groups or with unequal weights can be affected as much. EDGE returns to the groups of the Hosmer--Lemeshow test and looks for a few smooth
+shapes in the group residuals. In our study this gave about the power of Stukel's test on clean data
+together with most of the protection that grouping provides. EDGE stayed better protected than Stukel's
+test after a covariate screen, and it rejected once the wrong records had clearly damaged the fitted model. For a
+model fixed in advance, Proposition~\ref{prop:frozen} guarantees its level whatever values a few wrong
+records take.
+
+Grouping was introduced to obtain a reference distribution when every covariate pattern is
+unique. Our results show a second reason to group: it limits what a record with a wrong prediction can do.
+A few wrong outcomes are absorbed in the same way, but errors in many outcomes in the same direction, such as events missed among the patients of highest risk, add up, and a calibration test should detect them. If wrong outcomes
+are suspected and a test rejects, the data should be checked before the model is revised.
+
+\subsection{Recommendations}\label{sec:whentouse}
+
+\begin{enumerate}
+\item For data that have been checked, use the cubic basis at the default partition and report the
+calibration intercept and slope beside it.
+\item If some covariate values may be wrong, as in routinely collected records, plan ten groups in
+advance and screen the covariates first by a rule that does not use the outcomes, such as a range check.
+After such a screen EDGE with ten groups stayed below $0.08$ in every setting of \tableref{tab:damage}.
+Without a screen ten groups tolerate about ten exaggerated or five reversed records in $1000$, and for a
+fixed model the number they tolerate grows like $\sqrt n$ (Proposition~\ref{prop:frozen}). Beyond these
+numbers the data should be cleaned first.
+\item If the suspected misfit is a change in both tails of the link, use the symmetric basis, in its score
+form when the data are clean and discrimination is high or a covariate is strongly skewed.
+\item To validate a frozen model on new patients, use the external mode with ten groups beside Cox's
+recalibration test.
+\end{enumerate}
+\tableref{tab:whennot} lists the settings in which another test, or another form of EDGE, did better in our study.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Settings in which another test, or another form of EDGE, is the better choice. Differences are in
+size-adjusted power on clean data unless counts or false-alarm rates are given.}
+\label{tab:whennot}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}\toprule
+Setting & Better choice & Evidence \\ \midrule
+Scarce events ($12\%$) & GiViTI belt & Ahead of EDGE by up to $0.152$. \\
+One smooth bend in the calibration curve & Cubic calibration test or GiViTI belt & Mean power $0.741$ and
+$0.744$ on asymmetric links, against $0.669$ for EDGE. \\
+Curve that crosses the diagonal twice & BAGofT or le Cessie's test & BAGofT rejects in $155$ of $200$
+replicates, EDGE in $18$. \\
+Oscillating misfit & BAGofT & Power $1.000$ and $0.805$, against $0.438$ and $0.093$ for the best form of
+EDGE. \\
+Omitted interaction & Le Cessie's test & Ahead in $19$ of $27$ scenarios. \\
+Symmetric tails or a strongly skewed covariate & Symmetric basis, score form & Stukel's one-parameter
+test leads the default basis by $0.062$ on symmetric tails; the score form closes the gap. \\
+Frozen model with a shift or a threshold effect & Sadatsafavi--Petkau test & Ahead of EDGE with ten groups by $0.066$, and
+at least as well protected. \\
+Many reversed covariates & Hosmer--Lemeshow test, ten groups & False-alarm rate $0.099$ with ten reversed
+records in $1000$, against $0.182$ for EDGE with ten groups. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope}\label{sec:limits}
+
+The simulations cover six departure families, with one to three covariates in most designs, five in
+external validation and twelve in one design. The main covariate errors multiply a value by four or minus
+four. The rates of \tableref{tab:severity} belong to one design with two covariates. The studies with twelve
+covariates, with a normal covariate, with external validation and with the hospital data give other rates. With corrupted records, EDGE with ten
+groups again has fewer false alarms there than Stukel's test (\sectionref{sec:whatprotects}, \tableref{tab:cohortcorrupt}) or the GiViTI
+belt (\tableref{tab:extsummary}). Errors that are related to the outcome or affect several covariates at once, and corrupted records with scarce events, were not examined. The archive contains the code for checking
+other settings.
+
+Two questions remain open. In the development data the covariance \eqref{eq:omega} was derived for
+logistic regression, and other generalised linear models need their own version. A sequential reference
+distribution that uses the dependence between successive tests would make the updating scheme of
+\sectionref{sec:streamcomp} a monitoring method in its own right.
+
+\section*{Computational details}
+
+The computations used \proglang{R} 4.4.1 \citep{Rcore2024} with the packages \pkg{ebrahim.gof}
+\citep{ebrahim2025gof}, \pkg{givitiR} 1.3 \citep{givitir2017}, \pkg{BAGofT} \citep{bagoftpkg} and
+\pkg{cumulcalib} \citep{cumulcalibpkg}. The main simulation study was run with version 2.8.0 of
+\pkg{ebrahim.gof}, and the studies added later follow version 2.9.0. The current version on CRAN is 3.1.0, and the studies of the damage to the fit and of a covariate screen
+used it. With version 3.1.0 the $1000$ stored data sets of the cell with ten exaggerated records in $1000$
+of \tableref{tab:severity} give the stored $p$-values to within $10^{-15}$.
+
+\section*{Acknowledgements}
+
+All praise and thanks are due to Allah, by whose grace this work was completed.
+
+\section*{Funding}
+
+No funding was received for this work.
+
+\section*{Disclosure statement}
+
+The first author wrote and maintains the package \pkg{ebrahim.gof}, which is distributed free of charge
+under the GPL-3 licence. The authors report there are no other competing interests to declare.
+
+\section*{Declaration of generative AI use}
+
+The authors used a large-language-model assistant (Claude, Anthropic) to help write code for the
+simulations, analyses and software and to draft and edit the wording and \LaTeX{} of the text. The authors
+designed the study, checked every result against the deposited scripts and data, reviewed all code and
+text, and take full responsibility for the content.
+
+\section*{Author contributions}
+
+\textbf{Ebrahim Khaled Ebrahim:} conceptualisation; methodology; formal analysis; software;
+investigation; data curation; visualisation; writing, original draft. \textbf{Osama Abd El-Aziz
+Hussein:} supervision; validation; writing, review and editing. \textbf{Ahmed El-Kotory:} supervision;
+project administration; validation; writing, review and editing. All authors read and approved the
+final manuscript.
+
+\section*{Data availability statement}
+
+The simulation code, the specifications with their hashes, the $p$-values of every replicate and the
+scripts for the tables and figures are in the reproducibility archive \citep{edge2_repro_2026}. The
+clinical data are public and de-identified \citep{clore2014uci}.
+
+\bibliographystyle{edge}
+\bibliography{refs}
+
+\appendix
+
+\section{Assumptions and outline of the proofs}\label{app:proofs}
+
+This appendix states the assumptions, gives the limit in Theorem~\ref{thm:growingG} and outlines the
+arguments. The full proofs are in Section~S11 of the supplement.
+
+\subsection{Assumptions}
+
+Theorem~\ref{thm:null} uses (A1)--(A4). Theorem~\ref{thm:growingG} uses (A2), (A3), (A4$'$) and (A5).
+\begin{description}
+\item[(A1)] The number of groups $G$ is fixed, and $n_g/n\to1/G$ for every group $g$.
+\item[(A2)] The covariate vectors are independent and identically distributed with
+$\mathbb{E}\|x\|^2<\infty$, the model contains an intercept, and $n^{-1}X^\top WX\to J_0$ with $J_0$
+positive definite, so that $\hat\beta-\beta=(X^\top WX)^{-1}X^\top(y-\pi)+o_p(n^{-1/2})$.
+\item[(A3)] The true probabilities satisfy $\varepsilon\le\pi_i\le1-\varepsilon$ for a fixed
+$\varepsilon>0$.
+\item[(A4)] The distribution function of the linear predictor is continuous and strictly increasing in a
+neighbourhood of each of its $G-1$ population quantiles.
+\item[(A4$'$)] For every $b$ in a neighbourhood of $\beta$ the distribution of $x^\top b$ is absolutely
+continuous with a density bounded uniformly in $b$. At $b=\beta$ the density of $\eta=x^\top\beta$ is
+bounded above, and bounded away from zero on its support, which is a compact interval; it need not be
+continuous.
+\item[(A5)] With $\gamma_n=G_n^{-1}\sum_g(n_gG_n/n-1)^2$, the group sizes satisfy
+$\gamma_n\log n\to0$.
+\end{description}
+Under (A4) the sample group limits converge to fixed population limits, and the groups may be treated as
+fixed, by the argument of \citet{Moore1975} for random cells. At fixed $G$, (A4$'$) implies (A4). The
+base design of \sectionref{sec:families} satisfies (A4$'$): the density of $0.6x+0.5d$ is $1/7.2$ on
+$[-1.8,-1.3)$ and on $(1.8,2.3]$ and $2/7.2$ between, with jumps at $-1.3$ and $1.8$.
+Assumption (A3) restricts the asymptotic argument and not the use of the test; the size study of
+\sectionref{sec:size} includes designs that violate it.
+
+Condition (A5) is mild. Equal-frequency grouping gives sizes $\lfloor n/G_n\rfloor$ and
+$\lceil n/G_n\rceil$, so $\gamma_n\le(G_n/n)^2$. The condition holds when $G_n$ divides $n$, when $n/G_n$
+grows faster than $\sqrt{\log n}$, for the default partition $G_n=\lceil n/25\rceil$, where
+$\gamma_n\le24G_n/n^2$, and for the rule $G_n=\operatorname{round}(n/25)$ of the simulations, where
+$\gamma_n\le12G_n/n^2$.
+
+\subsection{Limit for a growing number of groups}
+
+Let $\varphi=(\varphi_1,\dots,\varphi_d)^\top$ be the shape functions of Theorem~\ref{thm:growingG} and
+let $q\in[0,1]$ be the quantile position of the linear predictor. Let $v(q)$ be the value of $\pi(1-\pi)$
+at position $q$ and $\kappa(q)=\sqrt{v(q)}\,\mathbb{E}[x\mid q]$. The weights $\lambda_j$ of the limit are
+the eigenvalues of $M^{-1}\Sigma$, where
+\[
+\Sigma=M-KJ_0^{-1}K^\top,\qquad M=\int_0^1\varphi\varphi^\top dq,\qquad K=\int_0^1\varphi\,\kappa^\top dq .
+\]
+None of these quantities depends on $G_n$.
+
+The role of (A5) is visible when it fails. If the groups keep unequal bounded sizes, for example two and
+three records when $n/G_n=2.5$, then $\Sigma$ becomes $M-\bar a^2KJ_0^{-1}K^\top$, where $\bar a$ is the
+average over the groups of $\sqrt{n_gG_n/n}$. In this example $\bar a=0.995$. The limit therefore needs
+$\gamma_n\to0$, and the factor $\log n$ comes from the proof. The test itself computes its weights from the
+actual groups.
+
+\subsection{Outline of the proofs}
+
+For Theorem~\ref{thm:null}, a first-order expansion of $\hat\pi$ writes $r$ as the group residual at the
+true risks minus $U(X^\top WX)^{-1}$ times the score. A joint central limit theorem shows that $r$ is
+asymptotically normal with covariance $\Omega$. The quadratic form $r^\top P_Zr$ then has the weights in
+\eqref{eq:wchi2}, which lie in $[0,1]$ because $0\preceq\Omega\preceq I_G$.
+
+For Theorem~\ref{thm:growingG}, the statistic is written as a sum over all $n$ residuals with smooth
+weights. A central limit theorem is applied with population weights, and the weights of the statistic are
+shown to be uniformly close to them. The rate condition $G_n/\sqrt{\log n}\to\infty$ and (A5) are used in
+this step. The correction for the fit follows from a law of large numbers over the whole sample, so no
+group needs to be large.
+
+For Proposition~\ref{prop:bounded}, on a path with $\lVert x^{*}\rVert=O(|\eta^{*}|)$ the ungrouped
+efficient score grows as $\eta^{*2}$ while the information contributed by the record vanishes. For
+Proposition~\ref{prop:frozen}, the argument is sketched after its statement; the normal approximation
+uses the Berry--Esseen bound of \citet{bentkus2005lyapunov} in $\mathbb{R}^{d+1}$.
+
+\end{document}

@@ -18,6 +18,7 @@ results/analysis/  the declared analysis files the paper's tables are built from
 results/blocks/    the per-replicate deposits of the blocks the paper reports, the block summaries of
                    the main battery, and the battery's design files (cell table, sample sizes)
 results/cohort/    the outputs of the clinical-cohort analysis of Section 7
+results/studies_2026_12/  the studies added in version 1.2.0: cell table, per-replicate results, summaries
 manuscript/        the LaTeX source, the generated tables, the figures and the compiled PDF
 MANIFEST.sha256    sha256 of every file above
 ```
@@ -25,6 +26,15 @@ MANIFEST.sha256    sha256 of every file above
 Version 1.1.0 adds the comparison with the test of Sadatsafavi and Petkau (2024), the faster
 computation of the directed test with its timing and equality checks, and the revised manuscript;
 `code/INDEX.md`, section 9, lists the new files.
+
+Version 1.2.0 adds the studies of December 2026 and the current manuscript: how far the corrupted
+records move the fitted model (slope ratio and calibration index of the clean records), the same tests
+after a screen of the covariates alone, errors that stay inside the covariate range, the damage curve
+of Figure 3, a second covariate design and the Bianco--Yohai fit. These studies were added after the
+main results were known and were not pre-declared. `code/INDEX.md`, section 10, lists the files. The
+manuscript in `manuscript/` is the current version; earlier versions remain in the earlier releases
+of this archive. A release cannot contain its own identifier, so the manuscript in it cites the
+previous version of the archive.
 
 ## How to run
 

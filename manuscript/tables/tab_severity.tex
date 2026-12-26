@@ -1,19 +1,17 @@
-\begin{table}[htbp]\centering\small
-\caption{False-alarm rate at the nominal $5\%$ level under a correct logistic model when $k$ records
-carry a corrupted covariate, for the two errors of Section~\ref{sec:contamination-design}: the
-covariate multiplied by four (exaggeration) and by $-4$ (sign error). EDGE is shown with the cubic
-and symmetric bases at the default partition and at ten groups. HL-ew is the Hosmer--Lemeshow statistic with equal-width risk groups; PH is the
-Pigeon--Heyse test and Tsiatis the score test on indicators of ten $K$-means clusters in covariate space, all at ten groups.
-$1000$ replicates a scenario, every test on the same data sets; the Monte Carlo standard error of
-a rate of $0.05$ is $0.007$. A replicate with no $p$-value counts as a non-rejection. Shaded cells exceed
-$0.10$, the rate above which a test is read as no longer holding its level.}
+\begin{table}[!htbp]\centering\small
+\caption{False-alarm rate at the nominal $5\%$ level under a correct model when $k$ of $n$ records carry a
+corrupted covariate. EDGE is shown with the cubic and the symmetric basis, at the default partition and with
+ten groups. The other grouped tests use ten groups: Hosmer--Lemeshow (HL), HL with groups of equal width
+(HL-ew), Pigeon--Heyse (PH) and Tsiatis. Each row has $1000$ replicates, so the Monte Carlo standard error of
+a rate of $0.05$ is $0.007$. Shaded rates exceed $0.10$. \tableref{tab:damage} gives the damage to the fit
+and the rates after a covariate screen.}
 \label{tab:severity}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{rrrrrrrrrrr}\hline
- & & \multicolumn{4}{c}{EDGE} & \multicolumn{4}{c}{grouped rivals} & \\
+\begin{tabular}{rrrrrrrrrrr}\toprule
+ & & \multicolumn{4}{c}{EDGE} & \multicolumn{4}{c}{other grouped tests} & \\
 \cmidrule(lr){3-6}\cmidrule(lr){7-10}
-$n$ & $k$ & \hd{cubic}{default} & \hd{cubic}{$G{=}10$} & \hd{sym.}{default} & \hd{sym.}{$G{=}10$} & \hd{HL}{$G{=}10$} & HL-ew & PH & Tsiatis & \hd{Stukel}{joint} \\ \hline
-\multicolumn{11}{l}{\emph{Exaggeration}, $x\mapsto4x$} \\
+$n$ & $k$ & \hd{cubic}{default} & \hd{cubic}{$G{=}10$} & \hd{sym.}{default} & \hd{sym.}{$G{=}10$} & \hd{HL}{$G{=}10$} & HL-ew & PH & Tsiatis & \hd{Stukel}{joint} \\ \midrule
+\multicolumn{11}{l}{\emph{Exaggerated covariate}, $x\mapsto4x$} \\
 1000 & 0 & 0.045 & 0.040 & 0.044 & 0.047 & 0.040 & 0.040 & 0.019 & 0.059 & 0.044 \\
 1000 & 1 & 0.056 & 0.056 & 0.058 & 0.056 & 0.051 & \cellcolor{black!12}0.151 & 0.033 & 0.077 & \cellcolor{black!12}0.121 \\
 1000 & 2 & 0.059 & 0.053 & 0.067 & 0.054 & 0.044 & \cellcolor{black!12}0.246 & 0.023 & \cellcolor{black!12}0.125 & \cellcolor{black!12}0.217 \\
@@ -24,8 +22,8 @@ $n$ & $k$ & \hd{cubic}{default} & \hd{cubic}{$G{=}10$} & \hd{sym.}{default} & \h
 5000 & 10 & 0.060 & 0.047 & 0.052 & 0.056 & 0.043 & \cellcolor{black!12}0.586 & 0.022 & \cellcolor{black!12}0.325 & \cellcolor{black!12}0.472 \\
 5000 & 25 & \cellcolor{black!12}0.151 & 0.065 & 0.099 & 0.090 & 0.050 & \cellcolor{black!12}0.789 & 0.038 & \cellcolor{black!12}0.680 & \cellcolor{black!12}0.801 \\
 5000 & 50 & \cellcolor{black!12}0.740 & \cellcolor{black!12}0.107 & \cellcolor{black!12}0.745 & \cellcolor{black!12}0.201 & 0.088 & \cellcolor{black!12}0.958 & 0.052 & \cellcolor{black!12}0.907 & \cellcolor{black!12}0.980 \\
-\hline
-\multicolumn{11}{l}{\emph{Sign error}, $x\mapsto-4x$} \\
+\midrule
+\multicolumn{11}{l}{\emph{Reversed covariate}, $x\mapsto-4x$} \\
 1000 & 0 & 0.051 & 0.040 & 0.047 & 0.051 & 0.052 & 0.052 & 0.032 & 0.054 & 0.048 \\
 1000 & 1 & 0.054 & 0.050 & 0.056 & 0.069 & 0.057 & \cellcolor{black!12}0.392 & 0.032 & \cellcolor{black!12}0.179 & \cellcolor{black!12}0.364 \\
 1000 & 2 & 0.072 & 0.072 & 0.079 & 0.095 & 0.058 & \cellcolor{black!12}0.614 & 0.030 & \cellcolor{black!12}0.356 & \cellcolor{black!12}0.584 \\
@@ -36,4 +34,4 @@ $n$ & $k$ & \hd{cubic}{default} & \hd{cubic}{$G{=}10$} & \hd{sym.}{default} & \h
 5000 & 10 & \cellcolor{black!12}0.139 & 0.077 & 0.058 & \cellcolor{black!12}0.163 & 0.054 & \cellcolor{black!12}0.972 & 0.039 & \cellcolor{black!12}0.721 & \cellcolor{black!12}0.974 \\
 5000 & 25 & \cellcolor{black!12}0.794 & \cellcolor{black!12}0.249 & \cellcolor{black!12}0.291 & \cellcolor{black!12}0.543 & \cellcolor{black!12}0.126 & \cellcolor{black!12}1.000 & 0.080 & \cellcolor{black!12}0.998 & \cellcolor{black!12}1.000 \\
 5000 & 50 & \cellcolor{black!12}1.000 & \cellcolor{black!12}0.903 & \cellcolor{black!12}0.999 & \cellcolor{black!12}0.947 & \cellcolor{black!12}0.575 & \cellcolor{black!12}1.000 & \cellcolor{black!12}0.493 & \cellcolor{black!12}1.000 & \cellcolor{black!12}1.000 \\
-\hline\end{tabular}\end{table}
+\bottomrule\end{tabular}\end{table}

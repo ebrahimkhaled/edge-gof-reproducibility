@@ -1,0 +1,84 @@
+[[1]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[2]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[3]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[4]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[5]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[6]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[7]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[8]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[9]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[10]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[11]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[12]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[13]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[14]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[15]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[16]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[17]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[18]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[19]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+[[20]]
+[1] "ebrahim.gof" "stats"       "graphics"    "grDevices"   "utils"      
+[6] "datasets"    "methods"     "base"       
+
+same data (max |b.x difference|): 5.551115e-16 
+stored  default 0.097  G10 0.085 
+3.1.0   default 0.097  G10 0.085 
+max |p difference| default 6.661338e-16  G10 5.551115e-16 

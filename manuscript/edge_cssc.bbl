@@ -1,0 +1,519 @@
+\begin{thebibliography}{69}
+\newcommand{\enquote}[1]{``#1''}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
+\providecommand{\eprint}[2][]{\url{#2}}
+
+\bibitem[{Austin and Steyerberg(2019)}]{austin2019ici}
+Austin PC, Steyerberg EW (2019).
+\newblock \enquote{{The {Integrated Calibration Index} ({ICI}) and Related
+  Metrics for Quantifying the Calibration of Logistic Regression Models}.}
+\newblock \emph{Statistics in Medicine}, \textbf{38}(21), 4051--4065.
+\newblock \doi{10.1002/sim.8281}.
+
+\bibitem[{Bentkus(2005)}]{bentkus2005lyapunov}
+Bentkus V (2005).
+\newblock \enquote{A {L}yapunov-type bound in $\mathbb{R}^d$.}
+\newblock \emph{Theory of Probability and Its Applications}, \textbf{49}(2),
+  311--323.
+\newblock \doi{10.1137/S0040585X97981123}.
+
+\bibitem[{Best and Rayner(1987)}]{bestrayner1987grouped}
+Best DJ, Rayner JCW (1987).
+\newblock \enquote{{Goodness-of-Fit for Grouped Data Using Components of
+  {P}earson's {$X^2$}}.}
+\newblock \emph{Computational Statistics and Data Analysis}, \textbf{5}(1),
+  53--57.
+\newblock \doi{10.1016/0167-9473(87)90007-7}.
+
+\bibitem[{Bianco and Mart{\'\i}nez(2009)}]{bianco2009robust}
+Bianco AM, Mart{\'\i}nez E (2009).
+\newblock \enquote{{Robust Testing in the Logistic Regression Model}.}
+\newblock \emph{Computational Statistics \& Data Analysis}, \textbf{53}(12),
+  4095--4105.
+\newblock \doi{10.1016/j.csda.2009.04.015}.
+
+\bibitem[{Bianco and Yohai(1996)}]{bianco1996robust}
+Bianco AM, Yohai VJ (1996).
+\newblock \enquote{{Robust Estimation in the Logistic Regression Model}.}
+\newblock In H~Rieder (ed.), \emph{Robust Statistics, Data Analysis, and
+  Computer Intensive Methods}, volume 109 of \emph{Lecture Notes in
+  Statistics}, pp. 17--34. Springer, New York.
+\newblock \doi{10.1007/978-1-4612-2380-1_2}.
+
+\bibitem[{Cantoni and Ronchetti(2001)}]{cantoni2001robust}
+Cantoni E, Ronchetti E (2001).
+\newblock \enquote{{Robust Inference for Generalized Linear Models}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{96}(455), 1022--1030.
+\newblock \doi{10.1198/016214501753209004}.
+
+\bibitem[{Carroll \emph{et~al.}(2006)Carroll, Ruppert, Stefanski, and
+  Crainiceanu}]{carroll2006measurement}
+Carroll RJ, Ruppert D, Stefanski LA, Crainiceanu CM (2006).
+\newblock \emph{{Measurement Error in Nonlinear Models: A Modern Perspective}}.
+\newblock 2 edition. Chapman and Hall/CRC, Boca Raton.
+
+\bibitem[{Clore \emph{et~al.}(2014)Clore, Cios, DeShazo, and
+  Strack}]{clore2014uci}
+Clore J, Cios K, DeShazo J, Strack B (2014).
+\newblock \enquote{{Diabetes 130-{US} Hospitals for Years 1999--2008}.}
+\newblock UCI Machine Learning Repository.
+\newblock \doi{10.24432/C5230J}.
+
+\bibitem[{Cox(1958)}]{cox1958}
+Cox DR (1958).
+\newblock \enquote{{Two Further Applications of a Model for Binary
+  Regression}.}
+\newblock \emph{Biometrika}, \textbf{45}(3--4), 562--565.
+\newblock \doi{10.1093/biomet/45.3-4.562}.
+
+\bibitem[{Croux \emph{et~al.}(2002)Croux, Flandre, and
+  Haesbroeck}]{croux2002breakdown}
+Croux C, Flandre C, Haesbroeck G (2002).
+\newblock \enquote{{The Breakdown Behavior of the Maximum Likelihood Estimator
+  in the Logistic Regression Model}.}
+\newblock \emph{Statistics \& Probability Letters}, \textbf{60}(4), 377--386.
+\newblock \doi{10.1016/S0167-7152(02)00292-4}.
+
+\bibitem[{Croux and Haesbroeck(2003)}]{croux2003implementing}
+Croux C, Haesbroeck G (2003).
+\newblock \enquote{{Implementing the {B}ianco and {Y}ohai Estimator for
+  Logistic Regression}.}
+\newblock \emph{Computational Statistics \& Data Analysis}, \textbf{44}(1--2),
+  273--295.
+\newblock \doi{10.1016/S0167-9473(03)00042-2}.
+
+\bibitem[{Davis \emph{et~al.}(2020)Davis, Greevy, Lasko, Walsh, and
+  Matheny}]{davis2020drift}
+Davis SE, Greevy RA, Lasko TA, Walsh CG, Matheny ME (2020).
+\newblock \enquote{{Detection of Calibration Drift in Clinical Prediction
+  Models to Inform Model Updating}.}
+\newblock \emph{Journal of Biomedical Informatics}, \textbf{112}, 103611.
+\newblock \doi{10.1016/j.jbi.2020.103611}.
+
+\bibitem[{Ebrahim(2026)}]{ebrahim2025gof}
+Ebrahim EK (2026).
+\newblock \enquote{{{ebrahim.gof}: Goodness-of-Fit and Calibration Tests for
+  Logistic Regression}.}
+\newblock Comprehensive R Archive Network (CRAN).
+\newblock \doi{10.32614/CRAN.package.ebrahim.gof}.
+\newblock R package version 3.1.0.
+
+\bibitem[{Ebrahim \emph{et~al.}(2026{\natexlab{a}})Ebrahim, Hussein, and
+  El-Kotory}]{edge2_repro_2026}
+Ebrahim EK, Hussein OAEA, El-Kotory A (2026{\natexlab{a}}).
+\newblock \enquote{{Reproducibility Archive: A Grouped Calibration Test for
+  Logistic Regression That Tolerates a Few Corrupted Records}.}
+\newblock Zenodo.
+\newblock \doi{10.5281/zenodo.24372798}.
+\newblock Version 1.1.0.
+
+\bibitem[{Ebrahim \emph{et~al.}(2026{\natexlab{b}})Ebrahim, Hussein, and
+  El-Kotory}]{ebrahim2026deepgof}
+Ebrahim EK, Hussein OAEA, El-Kotory A (2026{\natexlab{b}}).
+\newblock \enquote{{Where Does a Logistic Risk Model Fail? An Audited Neural
+  Goodness-of-Fit Test for Model Development and External Validation}.}
+\newblock arXiv preprint arXiv:2609.29575.
+\newblock \doi{10.48550/arXiv.2609.29575}.
+
+\bibitem[{Ebrahim \emph{et~al.}(2026{\natexlab{c}})Ebrahim, Khattab, and
+  El-Kotory}]{ebrahim2026modifiedhl}
+Ebrahim EK, Khattab IG, El-Kotory A (2026{\natexlab{c}}).
+\newblock \enquote{{A Modified {H}osmer--{L}emeshow Goodness-of-Fit Test for
+  Asymmetric Links: Second-Order Power and Robustness}.}
+\newblock arXiv preprint arXiv:2607.15454.
+\newblock \doi{10.48550/arXiv.2607.15454}.
+
+\bibitem[{Escanciano(2006)}]{escanciano2006consistent}
+Escanciano JC (2006).
+\newblock \enquote{{A Consistent Diagnostic Test for Regression Models Using
+  Projections}.}
+\newblock \emph{Econometric Theory}, \textbf{22}(6), 1030--1051.
+\newblock \doi{10.1017/S0266466606060506}.
+
+\bibitem[{Farrington(1996)}]{farrington1996}
+Farrington C (1996).
+\newblock \enquote{{On Assessing Goodness of Fit of Generalized Linear Models
+  to Sparse Data}.}
+\newblock \emph{Journal of the Royal Statistical Society, Series B},
+  \textbf{58}(2), 349--360.
+\newblock \doi{10.1111/j.2517-6161.1996.tb02086.x}.
+
+\bibitem[{Feng \emph{et~al.}(2024)Feng, Gossmann, Pennello, Petrick, Sahiner,
+  and Pirracchio}]{feng2024monitoring}
+Feng J, Gossmann A, Pennello GA, Petrick N, Sahiner B, Pirracchio R (2024).
+\newblock \enquote{{Monitoring Machine Learning-Based Risk Prediction
+  Algorithms in the Presence of Performativity}.}
+\newblock In \emph{Proceedings of the 27th International Conference on
+  Artificial Intelligence and Statistics}, volume 238 of \emph{Proceedings of
+  Machine Learning Research}, pp. 919--927.
+\newblock \urlprefix\url{https://proceedings.mlr.press/v238/feng24b.html}.
+
+\bibitem[{Fokianos \emph{et~al.}(1999)Fokianos, Peng, and
+  Qin}]{fokianos1999generalized}
+Fokianos K, Peng A, Qin J (1999).
+\newblock \enquote{{A Generalized-Moments Specification Test for the Logistic
+  Link}.}
+\newblock \emph{The Canadian Journal of Statistics}, \textbf{27}(4), 735--750.
+\newblock \doi{10.2307/3316128}.
+
+\bibitem[{Goeman \emph{et~al.}(2006)Goeman, van~de Geer, and van
+  Houwelingen}]{goeman2006testing}
+Goeman JJ, van~de Geer SA, van Houwelingen HC (2006).
+\newblock \enquote{{Testing Against a High Dimensional Alternative}.}
+\newblock \emph{Journal of the Royal Statistical Society Series B: Statistical
+  Methodology}, \textbf{68}(3), 477--493.
+\newblock \doi{10.1111/j.1467-9868.2006.00551.x}.
+
+\bibitem[{Grigg and Farewell(2004)}]{grigg2004overview}
+Grigg O, Farewell V (2004).
+\newblock \enquote{{An Overview of Risk-Adjusted Charts}.}
+\newblock \emph{Journal of the Royal Statistical Society Series A: Statistics
+  in Society}, \textbf{167}(3), 523--539.
+\newblock \doi{10.1111/j.1467-985X.2004.0apm2.x}.
+
+\bibitem[{He \emph{et~al.}(1990)He, Simpson, and Portnoy}]{he1990breakdown}
+He X, Simpson DG, Portnoy SL (1990).
+\newblock \enquote{{Breakdown Robustness of Tests}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{85}(410), 446--452.
+\newblock \doi{10.1080/01621459.1990.10476219}.
+
+\bibitem[{Heritier and Ronchetti(1994)}]{heritier1994robust}
+Heritier S, Ronchetti E (1994).
+\newblock \enquote{{Robust Bounded-Influence Tests in General Parametric
+  Models}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{89}(427), 897--904.
+\newblock \doi{10.1080/01621459.1994.10476822}.
+
+\bibitem[{Hosmer and Hjort(2002)}]{hosmer2002goodness}
+Hosmer DW, Hjort NL (2002).
+\newblock \enquote{{Goodness-of-Fit Processes for Logistic Regression:
+  Simulation Results}.}
+\newblock \emph{Statistics in Medicine}, \textbf{21}(18), 2723--2738.
+\newblock \doi{10.1002/sim.1200}.
+
+\bibitem[{Hosmer and Lemeshow(1980)}]{hosmer1980goodness}
+Hosmer DW, Lemeshow S (1980).
+\newblock \enquote{{Goodness of Fit Tests for the Multiple Logistic Regression
+  Model}.}
+\newblock \emph{Communications in Statistics -- Theory and Methods},
+  \textbf{9}(10), 1043--1069.
+\newblock \doi{10.1080/03610928008827941}.
+
+\bibitem[{Hosmer \emph{et~al.}(2013)Hosmer, Lemeshow, and
+  Sturdivant}]{hosmer2013applied}
+Hosmer DW, Lemeshow S, Sturdivant RX (2013).
+\newblock \emph{{Applied Logistic Regression}}.
+\newblock 3 edition. John Wiley \& Sons, Hoboken, NJ.
+\newblock \doi{10.1002/9781118548387}.
+
+\bibitem[{Huber(1964)}]{huber1964robust}
+Huber PJ (1964).
+\newblock \enquote{{Robust Estimation of a Location Parameter}.}
+\newblock \emph{The Annals of Mathematical Statistics}, \textbf{35}(1),
+  73--101.
+\newblock \doi{10.1214/aoms/1177703732}.
+
+\bibitem[{Imhof(1961)}]{imhof1961}
+Imhof JP (1961).
+\newblock \enquote{{Computing the Distribution of Quadratic Forms in Normal
+  Variables}.}
+\newblock \emph{Biometrika}, \textbf{48}(3/4), 419--426.
+\newblock \doi{10.1093/biomet/48.3-4.419}.
+
+\bibitem[{Lai and Liu(2018)}]{Lai2018}
+Lai X, Liu L (2018).
+\newblock \enquote{{A Simple Test Procedure in Standardizing the Power of
+  Hosmer--Lemeshow Test in Large Data Sets}.}
+\newblock \emph{Journal of Statistical Computation and Simulation},
+  \textbf{88}(13), 2463--2472.
+\newblock \doi{10.1080/00949655.2018.1467912}.
+
+\bibitem[{Lambert(1981)}]{lambert1981influence}
+Lambert D (1981).
+\newblock \enquote{{Influence Functions for Testing}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{76}(375), 649--657.
+\newblock \doi{10.1080/01621459.1981.10477699}.
+
+\bibitem[{{le Cessie} and {van Houwelingen}(1991)}]{le1991goodness}
+{le Cessie} S, {van Houwelingen} JC (1991).
+\newblock \enquote{{A Goodness-of-Fit Test for Binary Regression Models, Based
+  on Smoothing Methods}.}
+\newblock \emph{Biometrics}, \textbf{47}(4), 1267--1282.
+\newblock \doi{10.2307/2532385}.
+
+\bibitem[{{le Cessie} and {van Houwelingen}(1995)}]{le1995goodness}
+{le Cessie} S, {van Houwelingen} JC (1995).
+\newblock \enquote{{Testing the Fit of a Regression Model via Score Tests in
+  Random Effects Models}.}
+\newblock \emph{Biometrics}, \textbf{51}(2), 600--614.
+\newblock \doi{10.2307/2532948}.
+
+\bibitem[{Lin \emph{et~al.}(2002)Lin, Wei, and Ying}]{lin2002cumulative}
+Lin DY, Wei LJ, Ying Z (2002).
+\newblock \enquote{{Model-Checking Techniques Based on Cumulative Residuals}.}
+\newblock \emph{Biometrics}, \textbf{58}(1), 1--12.
+\newblock \doi{10.1111/j.0006-341X.2002.00001.x}.
+
+\bibitem[{Liu \emph{et~al.}(2024)Liu, Li, Chen, H{\"a}rdle, and
+  Liang}]{liu2024comprehensive}
+Liu H, Li X, Chen F, H{\"a}rdle W, Liang H (2024).
+\newblock \enquote{{A Comprehensive Comparison of Goodness-of-Fit Tests for
+  Logistic Regression Models}.}
+\newblock \emph{Statistics and Computing}, \textbf{34}(5), 175.
+\newblock \doi{10.1007/s11222-024-10487-5}.
+
+\bibitem[{Liu and Briol(2025)}]{liubriol2025robustness}
+Liu X, Briol FX (2025).
+\newblock \enquote{{On the Robustness of Kernel Goodness-of-Fit Tests}.}
+\newblock \emph{Journal of Machine Learning Research}, \textbf{26}(262), 1--72.
+\newblock \urlprefix\url{https://www.jmlr.org/papers/v26/24-1365.html}.
+
+\bibitem[{McCullagh(1985)}]{mccullagh1985}
+McCullagh P (1985).
+\newblock \enquote{{On the Asymptotic Distribution of Pearson's Statistic in
+  Linear-Exponential Family Models}.}
+\newblock \emph{International Statistical Review}, \textbf{53}(1), 61--67.
+\newblock \doi{10.2307/1402880}.
+
+\bibitem[{Miller \emph{et~al.}(1991)Miller, Hui, and Tierney}]{Miller1991}
+Miller ME, Hui SL, Tierney WM (1991).
+\newblock \enquote{{Validation Techniques for Logistic Regression Models}.}
+\newblock \emph{Statistics in Medicine}, \textbf{10}(8), 1213--1226.
+\newblock \doi{10.1002/sim.4780100805}.
+
+\bibitem[{Moore and Spruill(1975)}]{Moore1975}
+Moore DS, Spruill MC (1975).
+\newblock \enquote{{Unified Large-Sample Theory of General Chi-Squared
+  Statistics for Tests of Fit}.}
+\newblock \emph{The Annals of Statistics}, \textbf{3}(3), 599--616.
+\newblock \doi{10.1214/aos/1176343125}.
+
+\bibitem[{Nattino \emph{et~al.}(2014)Nattino, Finazzi, and
+  Bertolini}]{nattino2014new}
+Nattino G, Finazzi S, Bertolini G (2014).
+\newblock \enquote{{A New Calibration Test and a Reappraisal of the Calibration
+  Belt for the Assessment of Prediction Models Based on Dichotomous Outcomes}.}
+\newblock \emph{Statistics in Medicine}, \textbf{33}(14), 2390--2407.
+\newblock \doi{10.1002/sim.6100}.
+
+\bibitem[{Nattino \emph{et~al.}(2016)Nattino, Finazzi, and
+  Bertolini}]{nattino2015new}
+Nattino G, Finazzi S, Bertolini G (2016).
+\newblock \enquote{{A New Test and Graphical Tool to Assess the Goodness of Fit
+  of Logistic Regression Models}.}
+\newblock \emph{Statistics in Medicine}, \textbf{35}(5), 709--720.
+\newblock \doi{10.1002/sim.6744}.
+
+\bibitem[{Nattino \emph{et~al.}(2017)Nattino, Finazzi, Bertolini, Rossi, and
+  Carrara}]{givitir2017}
+Nattino G, Finazzi S, Bertolini G, Rossi C, Carrara G (2017).
+\newblock \emph{{givitiR: The GiViTI Calibration Test and Belt}}.
+\newblock R package version 1.3,
+  \urlprefix\url{https://CRAN.R-project.org/package=givitiR}.
+
+\bibitem[{Nattino \emph{et~al.}(2020)Nattino, Pennell, and
+  Lemeshow}]{nattino2020assessing}
+Nattino G, Pennell ML, Lemeshow S (2020).
+\newblock \enquote{{Assessing the Goodness of Fit of Logistic Regression Models
+  in Large Samples: A Modification of the {Hosmer--Lemeshow} Test}.}
+\newblock \emph{Biometrics}, \textbf{76}(2), 549--560.
+\newblock \doi{10.1111/biom.13249}.
+
+\bibitem[{Neyman(1937)}]{neyman1937}
+Neyman J (1937).
+\newblock \enquote{{Smooth Test for Goodness of Fit}.}
+\newblock \emph{Skandinavisk Aktuarietidskrift}, \textbf{20}, 149--199.
+\newblock \doi{10.1080/03461238.1937.10404821}.
+
+\bibitem[{Osius and Rojek(1992)}]{osius1992normal}
+Osius G, Rojek D (1992).
+\newblock \enquote{{Normal Goodness-of-Fit Tests for Multinomial Models with
+  Large Degrees of Freedom}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{87}(420), 1145--1152.
+\newblock \doi{10.1080/01621459.1992.10476271}.
+
+\bibitem[{Paul \emph{et~al.}(2013)Paul, Pennell, and Lemeshow}]{paul2013power}
+Paul P, Pennell ML, Lemeshow S (2013).
+\newblock \enquote{{Standardizing the Power of the {Hosmer--Lemeshow} Goodness
+  of Fit Test in Large Data Sets}.}
+\newblock \emph{Statistics in Medicine}, \textbf{32}(1), 67--80.
+\newblock \doi{10.1002/sim.5525}.
+
+\bibitem[{Pigeon and Heyse(1999)}]{pigeon1999b}
+Pigeon JG, Heyse JF (1999).
+\newblock \enquote{{An Improved Goodness of Fit Statistic for Probability
+  Prediction Models}.}
+\newblock \emph{Biometrical Journal}, \textbf{41}(1), 71--82.
+\newblock \doi{10.1002/(SICI)1521-4036(199903)41:1<71::AID-BIMJ71>3.0.CO;2-O}.
+
+\bibitem[{Pregibon(1980)}]{pregibon1980goodness}
+Pregibon D (1980).
+\newblock \enquote{{Goodness of Link Tests for Generalized Linear Models}.}
+\newblock \emph{Journal of the Royal Statistical Society. Series C (Applied
+  Statistics)}, \textbf{29}(1), 15--23.
+\newblock \doi{10.2307/2346405}.
+
+\bibitem[{Pregibon(1981)}]{pregibon1981logistic}
+Pregibon D (1981).
+\newblock \enquote{{Logistic Regression Diagnostics}.}
+\newblock \emph{The Annals of Statistics}, \textbf{9}(4), 705--724.
+\newblock \doi{10.1214/aos/1176345513}.
+
+\bibitem[{{R Core Team}(2024)}]{Rcore2024}
+{R Core Team} (2024).
+\newblock \emph{{R: A Language and Environment for Statistical Computing}}.
+\newblock R Foundation for Statistical Computing, Vienna, Austria.
+\newblock Version 4.4.1, \urlprefix\url{https://www.R-project.org/}.
+
+\bibitem[{Rayner \emph{et~al.}(1985)Rayner, Best, and
+  Dodds}]{rayner1985construction}
+Rayner JCW, Best DJ, Dodds KG (1985).
+\newblock \enquote{{The Construction of the Simple {$X^2$} and {N}eyman Smooth
+  Goodness of Fit Tests}.}
+\newblock \emph{Statistica Neerlandica}, \textbf{39}(1), 35--50.
+\newblock \doi{10.1111/j.1467-9574.1985.tb01123.x}.
+
+\bibitem[{Rousseeuw and Leroy(1987)}]{rousseeuwleroy1987}
+Rousseeuw PJ, Leroy AM (1987).
+\newblock \emph{{Robust Regression and Outlier Detection}}.
+\newblock Wiley, New York.
+
+\bibitem[{Sadatsafavi(2026)}]{cumulcalibpkg}
+Sadatsafavi M (2026).
+\newblock \emph{{cumulcalib: Cumulative Calibration Assessment for Prediction
+  Models}}.
+\newblock \doi{10.32614/CRAN.package.cumulcalib}.
+\newblock R package version 0.2.0.
+
+\bibitem[{Sadatsafavi and Petkau(2024)}]{sadatsafavi2024nonparametric}
+Sadatsafavi M, Petkau J (2024).
+\newblock \enquote{{Non-Parametric Inference on Calibration of Predicted
+  Risks}.}
+\newblock \emph{Statistics in Medicine}, \textbf{43}(18), 3524--3538.
+\newblock \doi{10.1002/sim.10138}.
+
+\bibitem[{Satterthwaite(1946)}]{satterthwaite1946}
+Satterthwaite FE (1946).
+\newblock \enquote{{An Approximate Distribution of Estimates of Variance
+  Components}.}
+\newblock \emph{Biometrics Bulletin}, \textbf{2}(6), 110--114.
+\newblock \doi{10.2307/3002019}.
+
+\bibitem[{Spiegelhalter(1986)}]{spiegelhalter1986probabilistic}
+Spiegelhalter DJ (1986).
+\newblock \enquote{{Probabilistic Prediction in Patient Management and Clinical
+  Trials}.}
+\newblock \emph{Statistics in Medicine}, \textbf{5}(5), 421--433.
+\newblock \doi{10.1002/sim.4780050506}.
+
+\bibitem[{Steiner \emph{et~al.}(2000)Steiner, Cook, Farewell, and
+  Treasure}]{steiner2000cusum}
+Steiner SH, Cook RJ, Farewell VT, Treasure T (2000).
+\newblock \enquote{{Monitoring Surgical Performance Using Risk-Adjusted
+  Cumulative Sum Charts}.}
+\newblock \emph{Biostatistics}, \textbf{1}(4), 441--452.
+\newblock \doi{10.1093/biostatistics/1.4.441}.
+
+\bibitem[{Strack \emph{et~al.}(2014)Strack, DeShazo, Gennings, Olmo, Ventura,
+  Cios, and Clore}]{strack2014impact}
+Strack B, DeShazo JP, Gennings C, Olmo JL, Ventura S, Cios KJ, Clore JN (2014).
+\newblock \enquote{{Impact of {HbA1c} Measurement on Hospital Readmission
+  Rates: Analysis of 70,000 Clinical Database Patient Records}.}
+\newblock \emph{BioMed Research International}, \textbf{2014}, 781670.
+\newblock \doi{10.1155/2014/781670}.
+
+\bibitem[{Stukel(1988)}]{stukel1988generalized}
+Stukel TA (1988).
+\newblock \enquote{{Generalized Logistic Models}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{83}(402), 426--431.
+\newblock \doi{10.1080/01621459.1988.10478613}.
+
+\bibitem[{Su and Wei(1991)}]{suwei1991}
+Su JQ, Wei LJ (1991).
+\newblock \enquote{{A Lack-of-Fit Test for the Mean Function in a Generalized
+  Linear Model}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{86}(414), 420--426.
+\newblock \doi{10.1080/01621459.1991.10475059}.
+
+\bibitem[{Surjanovic \emph{et~al.}(2024)Surjanovic, Lockhart, and
+  Loughin}]{surjanovic2024generalized}
+Surjanovic N, Lockhart RA, Loughin TM (2024).
+\newblock \enquote{{A Generalized {Hosmer--Lemeshow} Goodness-of-Fit Test for a
+  Family of Generalized Linear Models}.}
+\newblock \emph{TEST}, \textbf{33}(2), 589--608.
+\newblock \doi{10.1007/s11749-023-00912-8}.
+
+\bibitem[{Traison and Vaidyanathan(2025)}]{traison2025com}
+Traison T, Vaidyanathan VS (2025).
+\newblock \enquote{{Goodness-of-Fit Tests for COM-Poisson Distribution Using
+  Stein's Characterization}.}
+\newblock \emph{Austrian Journal of Statistics}, \textbf{54}(2), 85--100.
+\newblock \doi{10.17713/ajs.v54i2.1906}.
+
+\bibitem[{Tsiatis(1980)}]{Tsiatis1980}
+Tsiatis AA (1980).
+\newblock \enquote{{A Note on a Goodness-of-Fit Test for the Logistic
+  Regression Model}.}
+\newblock \emph{Biometrika}, \textbf{67}(1), 250--251.
+\newblock \doi{10.1093/biomet/67.1.250}.
+
+\bibitem[{Van~Calster \emph{et~al.}(2019)Van~Calster, McLernon, van Smeden,
+  Wynants, and Steyerberg}]{vancalster2019}
+Van~Calster B, McLernon DJ, van Smeden M, Wynants L, Steyerberg EW (2019).
+\newblock \enquote{{Calibration: The {Achilles} Heel of Predictive Analytics}.}
+\newblock \emph{BMC Medicine}, \textbf{17}(1), 230.
+\newblock \doi{10.1186/s12916-019-1466-7}.
+
+\bibitem[{Van~Calster \emph{et~al.}(2016)Van~Calster, Nieboer, Vergouwe,
+  De~Cock, Pencina, and Steyerberg}]{vancalster2016hierarchy}
+Van~Calster B, Nieboer D, Vergouwe Y, De~Cock B, Pencina MJ, Steyerberg EW
+  (2016).
+\newblock \enquote{{A Calibration Hierarchy for Risk Models Was Defined: From
+  Utopia to Empirical Data}.}
+\newblock \emph{Journal of Clinical Epidemiology}, \textbf{74}, 167--176.
+\newblock \doi{10.1016/j.jclinepi.2015.12.005}.
+
+\bibitem[{Victoria-Feser(2002)}]{victoriafeser2002robust}
+Victoria-Feser MP (2002).
+\newblock \enquote{{Robust Inference with Binary Data}.}
+\newblock \emph{Psychometrika}, \textbf{67}(1), 21--32.
+\newblock \doi{10.1007/BF02294707}.
+
+\bibitem[{Xie \emph{et~al.}(2008)Xie, Pendergast, and
+  Clarke}]{xie2008increasing}
+Xie XJ, Pendergast J, Clarke W (2008).
+\newblock \enquote{{Increasing the Power: A Practical Approach to
+  Goodness-of-Fit Test for Logistic Regression Models with Continuous
+  Predictors}.}
+\newblock \emph{Computational Statistics \& Data Analysis}, \textbf{52},
+  2703--2713.
+\newblock \doi{10.1016/j.csda.2007.09.027}.
+
+\bibitem[{Zhang \emph{et~al.}(2021)Zhang, Ding, and Yang}]{bagoftpkg}
+Zhang J, Ding J, Yang Y (2021).
+\newblock \emph{{BAGofT: A Binary Regression Adaptive Goodness-of-Fit Test}}.
+\newblock \doi{10.32614/CRAN.package.BAGofT}.
+\newblock R package version 1.0.0.
+
+\bibitem[{Zhang \emph{et~al.}(2023)Zhang, Ding, and Yang}]{BAGofT2019}
+Zhang J, Ding J, Yang Y (2023).
+\newblock \enquote{{Is a Classification Procedure Good Enough? A
+  Goodness-of-Fit Assessment Tool for Classification Learning}.}
+\newblock \emph{Journal of the American Statistical Association},
+  \textbf{118}(542), 1115--1125.
+\newblock \doi{10.1080/01621459.2021.1979010}.
+
+\end{thebibliography}

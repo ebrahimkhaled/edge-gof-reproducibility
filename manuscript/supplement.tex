@@ -1,6 +1,5 @@
-% Online Resource 1 for the EDGE paper.
-% The material moved out of the main text in the restructure of 2026-09-30, unchanged in substance.
-% Build: pdflatex supplement -> bibtex supplement -> pdflatex supplement x2
+% Supplement of the EDGE paper.
+% Build after edge_cssc: pdflatex -> bibtex -> pdflatex x2
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
@@ -10,8 +9,9 @@
 \usepackage{url}
 \graphicspath{{figures/}}
 \usepackage[round]{natbib}
-% the natbib.sty in this folder is Wiley's copy, whose \bibsection calls the USG class's \bmsection
 \renewcommand{\bibsection}{\section*{References}}
+\usepackage{xr}
+\externaldocument[M-]{edge_cssc}
 \makeatletter
 \def\input@path{{tables/}}
 \makeatother
@@ -24,7 +24,7 @@
 \newcommand{\hd}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
 \providecommand{\qed}{\ensuremath{\square}}
 
-\title{Online Resource 1 for\\ ``A grouped calibration test for logistic regression that tolerates a few corrupted records''}
+\title{Supplement to\\ ``A Grouped Calibration Test for Logistic Regression That Tolerates a Few Corrupted Records''}
 \author{Ebrahim Khaled Ebrahim, Osama Abd El-Aziz Hussein and Ahmed El-Kotory}
 \date{}
 
@@ -39,22 +39,25 @@ was fixed by its SHA-256 hash. Table~\ref{tab:hypotheses} lists them with their 
 against the test: H1 and H3, where the GiViTI belt is the better test when events are scarce or the
 curve bends once, and H4, where EDGE at ten groups led or tied the best of four partition
 tests in $17$ of the $19$ selected scenarios, where all $19$ were required; at the default partition it
-did so in all $21$. The main text reports each of them as a finding in Section~5.2 and as
-a usage boundary in Section~9.3. The hash-fixed documents are in the reproducibility archive.
+did so in all $21$. The main text reports each of them as a finding in Section~\ref{M-sec:power} and as
+a usage boundary in Section~\ref{M-sec:whentouse}. The hash-fixed documents are in the reproducibility archive.
 
 The main study re-ran, under these documents, a battery that had been run before them. The comparison
-with robust tests (Section~7.6), the external-validation, streaming and what-protects studies were
+with robust tests (Section~\ref{M-sec:robustest}), the external-validation, streaming and what-protects studies were
 added after the main results had been read, each fixed by its own hash before any of its replicates
-ran. The rule of the robust comparison was that the Mallows form of the robust Stukel test
+ran. The studies of the number of groups, of reversed covariates and of the robust fit were specified after the
+first results on corrupted records. Those results had contradicted one prediction: EDGE at the default
+partition was expected to stay within three standard errors of $0.05$ with up to $0.5\%$ of exaggerated records, and with
+twenty-five in $5000$ its rate was $0.151$. The rule of the robust comparison was that the Mallows form of the robust Stukel test
 would be said to match EDGE's protection if its false-alarm rate stayed at or below $0.10$
 with ten corrupted records in $1000$ under both errors. It did not: $0.168$ and $0.789$.
 The comparison with the test of \citet{sadatsafavi2024nonparametric} in the external-validation study
-(Section~\ref{si:external}) was added after the decision of the journal that first reviewed this paper.
+(Section~\ref{si:external}) was added last, after the other results of that study were known.
 Its design and its rule for what would count against EDGE were written down and fixed by their
 SHA-256 hash before any of its replicates ran. The hash is
 \begin{center}\small\texttt{7455de2dd059af6917eecef33311a6a63605e63f42bdcfa3630d63b6bb194074}.\end{center}
 
-Four readings depart from the specifications. The robust-fit study (Section~\ref{si:robust}) reads
+Five readings depart from the specifications. The robust-fit study (Section~\ref{si:robust}) reads
 the contaminated columns of the tests whose level survived the robust fit, although its rule was to
 read none once any test failed that check. The corruption experiment on the cohort was repeated on a
 second covariate, chosen by a rule fixed before it was run, after the first showed no effect. And the
@@ -63,8 +66,14 @@ admissions; the change was made because patients recur across admissions. Finall
 of the robust-fit study required the Bianco--Yohai fit \citep{bianco1996robust,croux2003implementing},
 which also down-weights outlying covariates, to be computed where it converges and reported without a
 claim. It was not computed; only the quasi-likelihood fit was, and no result depends on the omitted
-fit. The specification also
+fit. The fit was run only after all other results were known; Section~\ref{si:damage} reports it. The specification also
 allowed a margin of $0.014$ for ``leads or ties''; the stricter margin of $0.01$ is used everywhere.
+Two computations were made after all results were known, without a specification: the comparison of
+Proposition~2 of the main text with the frozen-prediction rates (Section~\ref{si:proof2}) and the
+decomposition of the score statistic (Section~\ref{si:tw}). They explain results and test no claim.
+The studies of Section~\ref{si:damage}, on the damage to the fit, a covariate screen, errors within the
+range of the covariates, a normal covariate and the Bianco--Yohai fit, were also run after all other
+results were known and without a specification fixed in advance.
 
 \input{tab_hypotheses}
 
@@ -78,31 +87,33 @@ at $n=5900$, at nominal size in both forms. These are the two scenarios in which
 unit form, falls behind Stukel's joint score test by $0.352$ and $0.214$. With the score weighting the
 order reverses and EDGE leads by $0.150$ and $0.114$.
 
-Scaling by $\sqrt{V_g}$ moves weight towards the extreme risk groups, and the symmetric shape
-$\eta|\eta|$ is carried by exactly those groups. The cubic basis already reaches them through its own
-columns, so the same rescaling buys it nothing and costs it variance: for the cubic basis the score
-form is behind in $24$ of the $32$ scenarios and ahead in one, by a mean of $0.039$.
+The score form differs from the unit form in two ways (Section~\ref{M-sec:bases} of the main text): it
+multiplies the weight of group $g$ by $\sqrt{V_g}$, which favours groups of risk near one half, and it
+divides each direction by the information left in it after the fit. We have not separated the two
+effects on power. For the cubic basis the score form is behind in $24$ of the $32$ scenarios and ahead
+in one, by a mean of $0.039$.
 
-One regime overrides both rules. The score weighting leans on the extreme groups, and those are the
-groups a corrupted record occupies: with $25$ of $1000$ covariates corrupted, the cubic basis in its
-score form reached a false-alarm rate of $0.894$ where its unit form reached $0.344$. When the
-predictors may contain corrupted records, the unit form is required whatever the basis.
+One regime overrides both rules. With $25$ of $1000$ covariates corrupted, the cubic basis in its score
+form reached a false-alarm rate of $0.894$ where its unit form reached $0.344$. Section~\ref{si:tw}
+traces this to one direction of the cubic basis that keeps little information after the fit and that
+the score form divides by. When the predictors may contain corrupted records, the unit form is required
+whatever the basis.
 
 \section{The three further corruptions}\label{si:c2}
 
-When the $k$ highest-risk records have their outcome set to zero (C2), every test rises together, 
+When the $k$ highest-risk records have their outcome set to zero, every test rises together, 
 EDGE included: at ten such records in a thousand it reads $0.667$ against Stukel's $0.718$
 and the cubic test's $0.837$. A missed event at the top of the risk scale is the pattern a
 calibration test is built to find.
 
-A unit error that makes a prediction milder rather than extreme (C3) moves no test under the logistic
-truth, as the mechanism of Section~3 of the main text predicts, since such a record lands in a crowded
+A unit error that makes a prediction milder rather than extreme moves no test under the logistic
+truth, as the mechanism of Section~\ref{M-sec:mechanism} of the main text predicts, since such a record lands in a crowded
 middle group rather than a sparse extreme one. Under the two misfit truths it costs some power:
 sixteen of the $168$ test-by-scenario readings move by more than three nominal standard errors, ten
 under the complementary log--log truth and six under the probit, and EDGE is among them.
 The largest move is its own, $0.818$ falling to $0.770$ at ten corrupted records under the
 complementary log--log truth. These moves are losses of power against a real misfit, not false
-alarms. Duplicated high-risk records (C4) leave every test between $0.054$ and $0.071$, and the
+alarms. Duplicated high-risk records leave every test between $0.054$ and $0.071$, and the
 Hosmer--Lemeshow variants between $0.040$ and $0.057$.
 
 \section{The resampling tests under corruption}\label{si:rivals}
@@ -151,7 +162,8 @@ restoring the slope, if anything, makes that prediction more extreme. Two furthe
 records EDGE reads $0.144$ under both fits, and against a weak probit departure the
 robust fit does not pay for itself either. That a robust fit does not repair a non-robust test is the
 observation on which robust testing was founded \citep{hampel1986robust,heritier1994robust}, and
-\citet{cantoni2001robust} pair their estimator with robust quasi-deviance tests for that reason.
+\citet{cantoni2001robust} pair their estimator with robust quasi-deviance tests for that reason. The
+Bianco--Yohai fit, which also down-weights outlying covariates, is reported in Section~\ref{si:damage}.
 
 \input{tab_robust}
 
@@ -185,8 +197,8 @@ removes them removes the departure with the corruption.
 \section{False alarms of every test under the exaggerated covariate}\label{si:contamination}
 
 Table~\ref{tab:contamination} gives, for every test of the main comparison, the false-alarm rate under
-corruption C1 of the main text: $k$ records whose covariate is multiplied by four, in a sample for which
-the model is otherwise correct. Section~7.1 of the main text reads it.
+the exaggerated covariate of the main text: $k$ records whose covariate is multiplied by four, in a sample for which
+the model is otherwise correct. Section~\ref{M-sec:c1} of the main text reads it.
 
 \input{tab_contamination}
 
@@ -254,7 +266,7 @@ $g(i)=1+\#\{j:c_j<p_i\}$. After $n$ patients the monitor holds, for each group,
 \[
 O_g=\sum_{g(i)=g}y_i,\qquad E_g=\sum_{g(i)=g}p_i,\qquad V_g=\sum_{g(i)=g}p_i(1-p_i),\qquad m_g=\#\{i:g(i)=g\},
 \]
-and computes the external-mode statistic of Section~2 of the main text from them alone:
+and computes the external-mode statistic of Section~\ref{M-sec:external} of the main text from them alone:
 $r_g=(O_g-E_g)/\sqrt{V_g}$ and $\pibar_g=E_g/m_g$ over the non-empty groups, $Z$ the chosen basis evaluated
 at $\pibar_g$ with a constant column, reduced to full column rank $k$, and $S_n=r^\top P_Z r$.
 
@@ -289,8 +301,8 @@ or a particular distribution of the $p_i$: every non-empty group need only keep 
 on the outcomes fails if the deployed model changes the care patients receive, or if who arrives
 depends on earlier outcomes; cut points taken from the predictions of a first batch are allowed, since
 they use predictions only. Under drift in the risk distribution the conclusion stands, although small groups weaken
-the protection against corrupted records that equal-frequency groups give (Proposition~1 of the main
-text bounds a record's influence by the variance of its groupmates).
+the protection against corrupted records that equal-frequency groups give (Proposition~2 of the main
+text measures the corrupted records against the variance of their groupmates).
 
 (c) Finding the group of a new patient is a binary search among $G-1$ cut points, and updating four sums
 is constant work. The statistic needs the $G$ residuals, the basis at $G$ points and a QR decomposition of
@@ -381,6 +393,23 @@ tests of Hosmer and Hjort group the records but weight each within its group by 
 covariates, and fail at about five reversed records in $1000$. EDGE's $p$-values from the
 Satterthwaite and the Imhof reference gave identical rejections at $5\%$ in every cell.
 
+\paragraph{Why the score form is fragile.} The unit form adds up the squared projections of $r$ on the
+shapes and allows for the fit only through the weights of its reference distribution. The score form
+divides each direction by the information left in it after the fit. In the base design with ten
+groups, computed on one clean sample of $200{,}000$ records with the true coefficients, the three
+directions of the cubic basis keep $0.988$, $0.973$ and $0.015$ of their information in the unit form,
+and $0.976$, $0.949$ and $0.015$ in the score form. The third direction lies almost in the span of the
+directions that the fit absorbs, so the score form multiplies whatever falls in it by about $67$, while
+the unit form adds it at its raw size, and under the null this direction contributes only $0.015$ of a chi-squared variable to the unit form. We split the score statistic along these directions on
+$100$ data sets per setting at $n=1000$. On clean data the least informed direction carried a median of
+$22\%$ of the statistic, with ten exaggerated records $72\%$, and with ten reversed records $97\%$. In
+the unit form the same direction carried $4\%$ and $37\%$ of the statistic. On these data sets the
+score form rejected in $0.41$ and $0.98$ of cases and the unit form in $0.06$ and $0.22$. The extra
+rejections of the score form therefore come almost entirely from one direction that the fit nearly
+absorbs. For the symmetric basis, which has one column, both forms divide by the information left after
+the fit, $16\%$ of the total in the unit form and $10\%$ in the score form, and with ten groups it is the
+more fragile of the two bases in its unit form (Table~\ref{M-tab:severity}).
+
 \paragraph{Influence diagnostics.} Removing every record with Pregibon's $\Delta X^2>4$ or $\Delta\beta>1$,
 the declared rule, removed $3.7\%$ of the records of a clean data set at $n=1000$ and every test then
 rejected a correct model in more than $0.95$ of replicates, because the records removed are those whose
@@ -399,18 +428,27 @@ $0.888$ with fifty in $5000$.
 
 \input{tab_twext}
 
-\section{Proofs of Theorems 1 and 2 and Proposition 1 of the main text}\label{si:proof2}
+\section{Proofs of Theorems 1 and 2 and Propositions 1 and 2 of the main text}\label{si:proof2}
 
-Theorems 1 and 2 and Proposition 1 are those of Sections 2 and 3 of the main text, and the assumptions
-(A1)--(A4) and (A4$'$) are those of its Appendix A.
+Theorems 1 and 2 and Propositions 1 and 2 are those of Sections~\ref{M-sec:test} and~\ref{M-sec:mechanism} of the main text, and the assumptions
+(A1)--(A4), (A4$'$) and (A5) are those of its Appendix A.
 
-\paragraph{The role of (A4) and (A4$'$)} Under (A4) the grouping map may be treated as fixed: each
-group boundary is an empirical quantile fluctuating by $O_p(n^{-1/2})$, so $O_p(\sqrt n)$ observations
-change group; they lie in a shrinking neighbourhood of the boundary where the summands
-$y_i-\hat\pi_i$ are centred to first order, so their sum is $O_p(n^{1/4})$ and, after division by
-$\sqrt{V_g}=O(\sqrt n)$, contributes $o_p(1)$ to each coordinate of $r$. This is the random-cell
-argument of \citet{Moore1975} for the equal-frequency partition on the fitted risk. It is used only at
-fixed $G$: once $G$ grows, $\sqrt{V_g}=O(\sqrt{n/G})$ and the count no longer closes, which is why the
+\paragraph{The role of (A4) and (A4$'$)} Under (A4) the grouping map may be treated as fixed. Each
+sample group boundary, an empirical quantile of the $\hat\eta_i$, converges in probability to the
+population quantile of $\eta$, so the set $\Delta_n$ of observations whose group differs from the one the
+population boundaries give has $|\Delta_n|=o_p(n)$. This set is chosen through $\hat\beta$ and so
+depends on the outcomes, and a count of its members is not enough. Each group is the difference of
+two half-spaces $\{x:x^\top b\le t\}$, which form a Vapnik--\v{C}ervonenkis class, and the marks
+$\varepsilon_i=y_i-\pi_i$ are bounded and centred, so the process
+$(b,t)\mapsto n^{-1/2}\sum_i\varepsilon_i\mathbf 1\{x_i^\top b\le t\}$ is asymptotically equicontinuous
+\citep[Section 2.6]{vandervaartwellner1996}, and $\sum_{i\in\Delta_n}\varepsilon_i=o_p(\sqrt n)$.
+Further, $\sum_{i\in\Delta_n}|\hat\pi_i-\pi_i|\le\tfrac14\|\hat\beta-\beta\|\,|\Delta_n|^{1/2}
+\big(\sum_i\|x_i\|^2\big)^{1/2}=o_p(\sqrt n)$. After division by $\sqrt{V_g}$, of order $\sqrt n$, the
+observations in $\Delta_n$ contribute $o_p(1)$ to each coordinate of $r$. Because $O_g$ and $E_g$ are
+summed over the same random group, the moving boundary adds no further term. This adapts the
+random-cell argument of \citet{Moore1975} to sums of residuals over groups of fitted risk. It is used
+only at fixed $G$: once $G$ grows, $\sqrt{V_g}=O(\sqrt{n/G})$ and the number of boundaries grows, so this argument, which treats a
+fixed number of boundaries one at a time, no longer applies, which is why the
 proof of Theorem~2 replaces the group indicator by a smooth weight of the rank and (A4) by (A4$'$).
 
 \paragraph{Notation} Write $\varepsilon_i=y_i-\pi_i$, $v_i=\pi_i(1-\pi_i)$, $s=X^\top(y-\pi)$ for
@@ -419,7 +457,10 @@ that the grouped residual before fitting is $\tilde r=D^{-1/2}A(y-\pi)$. For
 Theorem~2, $q_i=F_\eta(\eta_i)$ is the population quantile position of observation
 $i$, $R_i$ its rank among the $n$ fitted linear predictors, $g(i)$ its group, $q_g=(g-\tfrac12)/G$
 the position of group $g$, $v(q)$ the value of $\pi(1-\pi)$ at position $q$ and
-$\kappa(q)=\sqrt{v(q)}\,\mathbb{E}[x\mid q]$; $C$ is a constant not depending on $n$ or $G$.
+$\kappa(q)=\sqrt{v(q)}\,\mathbb{E}[x\mid q]$; $C$ is a constant not depending on $n$ or $G$. Group $g$
+holds the observations whose rank lies in $((g-1)n/G,\,gn/G]$, so its size $n_g$ is
+$\lfloor n/G\rfloor$ or $\lceil n/G\rceil$; we write $c_g=n_gG/n$, which lies in $[\tfrac12,2]$
+because $G\le n$, and $\gamma_n=G^{-1}\sum_g(c_g-1)^2$ as in (A5).
 
 \subsection*{Proof of Theorem 1}
 
@@ -430,16 +471,25 @@ main text; by (A4) the grouping map may be treated as fixed.
 
 \paragraph{Step 2: the central limit theorem} The pair $(\tilde r,(X^\top WX)^{-1/2}s)$ is a
 triangular array of independent contributions, one per observation. Under (A1) and (A3) each
-standardised summand is uniformly $O(1/\sqrt{\min_gV_g})=o(1)$, so the Lindeberg condition holds and
-the pair is jointly asymptotically normal with $\mathrm{Cov}(\tilde r,s)=U$, each observation
-belonging to exactly one group. The linear map $(a,b)\mapsto a-U(X^\top WX)^{-1/2}b$ then gives
+summand of $\tilde r$ is bounded by $1/\sqrt{\min_gV_g}=o_p(1)$, and each summand of
+$(X^\top WX)^{-1/2}s$ has norm at most $Cn^{-1/2}\|x_i\|$, with
+$n^{-1}\sum_i\|x_i\|^2\mathbf 1\{\|x_i\|>\delta\sqrt n\}\to0$ in probability for every $\delta>0$
+by (A2). The Lindeberg condition therefore holds and the pair is jointly asymptotically normal, each
+observation belonging to exactly one group. Its cross-covariance $\mathrm{Cov}(\tilde r,s)$ is $U$
+with $\pi_i$ in place of $\hat\pi_i$; the two differ by $o_p(\sqrt n)$ because
+$\sup_i|\hat\pi_i-\pi_i|=o_p(1)$, which is negligible beside the order $\sqrt n$ of $U$. The linear map $(a,b)\mapsto a-U(X^\top WX)^{-1/2}b$ then gives
 $r\rightsquigarrow N(0,\Omega)$, since
 $\mathrm{Var}(r)\to I_G-2U(X^\top WX)^{-1}U^\top+U(X^\top WX)^{-1}U^\top=\Omega$. The intercept score
 equation forces $\sum_g\sqrt{V_g}\,r_g=\sum_i(y_i-\hat\pi_i)=0$ exactly, so $\Omega$ is singular in
 the direction $(\sqrt{V_1},\dots,\sqrt{V_G})^\top$: a pure level shift is absorbed by the intercept.
 
-\paragraph{Step 3: the quadratic form} By the continuous-mapping theorem,
-with $\zeta\sim N(0,I_G)$,
+\paragraph{Step 3: the quadratic form} By the condition of Theorem~1, $Z$ converges in probability to
+a fixed matrix of rank $d$, so $P_Z$ converges to the projection on its columns, written $P_Z$ below.
+For the cubic basis with $G\ge4$ the condition holds under (A4), because the limiting group mean risks
+are distinct. For the Stukel bases it requires that no limiting group mean logit be exactly zero, so
+that a sign-split column does not switch between absent and present, and that the limiting columns be
+linearly independent, which for the joint basis needs group mean logits of both signs. By the
+continuous-mapping theorem and Slutsky's theorem, with $\zeta\sim N(0,I_G)$,
 \[
 S=r^\top P_Zr\rightsquigarrow\zeta^\top\Omega^{1/2}P_Z\Omega^{1/2}\zeta .
 \]
@@ -456,14 +506,16 @@ subtracted in $\Omega$ is positive semi-definite, and $\Omega\succeq0$ because $
 X^\top WX$, the between-group weighted second moment of the design never exceeding the total, by the
 Cauchy--Schwarz inequality within each group. With $u_j=e_j^\top\zeta\sim N(0,1)$ independent across
 $j$, $S\rightsquigarrow\sum_j\lambda_ju_j^2=\sum_j\lambda_j\chi^2_{1,j}$. The weights reported are
-computed from $\widehat\Omega$; under (A1)--(A3) it differs from $\Omega$ by $O_p(n^{-1/2})$ and
-Slutsky's theorem gives the same limit. \qed
+computed from $\widehat\Omega$ and the observed $Z$. Under (A1)--(A4) $\widehat\Omega$ converges in
+probability to the limit $\Omega$ of Step~2, and $Z$ converges by the condition of Theorem~1, so the
+reported weights converge in probability to the $\lambda_j$, eigenvalues being continuous functions of
+the matrix. \qed
 
 \subsection*{Proof of Theorem 2}
 
 Let $\varphi=(\varphi_1,\dots,\varphi_d)^\top$ be the shape functions of Theorem~2,
 $M=\int_0^1\varphi\varphi^\top dq$ and $K=\int_0^1\varphi\,\kappa^\top dq$; the limit to be shown is
-equation~(A1) of the main text. The proof has seven steps: the bases are reduced to the shape
+the one displayed in Appendix~\ref{M-app:proofs} of the main text. The proof has seven steps: the bases are reduced to the shape
 functions $\varphi$ (Step~0); the statistic is written as a smooth-weighted sum of the residuals
 (Step~1); the second-order remainder is bounded (Step~2); a central limit theorem is applied with
 population weights (Step~3); the weights of the statistic are shown to be uniformly close to those,
@@ -472,16 +524,18 @@ gives $\Sigma$ (Step~5); and Step~6 concludes.
 
 \paragraph{Step 0: the bases} Because $P_Z$ depends on $Z$ only through its column space, and
 (Step~6) so do the weights, the columns may be taken as $Z_{gj}=\varphi_j(q_g)$ once the bases of
-Section~2.2 of the main text are shown to span that space up to a uniform $o(1)$. They evaluate their
+Section~\ref{M-sec:bases} of the main text are shown to span that space up to a uniform $o(1)$. They evaluate their
 shapes at $\pibar_g$ or $\bar\eta_g=\mathrm{logit}\,\pibar_g$ rather than at $q_g$. Under (A3) and
 (A4$'$) the empirical quantile function of the fitted risk satisfies
-$\sup_q|\hat Q_{\hat\pi}(q)-Q_\pi(q)|=O_p(n^{-1/2})$ and $Q_\pi$ is Lipschitz, so averaging over a
-group of width $1/G$ gives $\pibar_g=Q_\pi(q_g)+O(1/G)+O_p(n^{-1/2})$ uniformly in $g$; with shape
-functions continuously differentiable this gives $z_{gj}=\varphi_j(q_g)+\delta_{gj}$ with
-$\sup_g\|\delta_g\|=O(1/G)+O_p(n^{-1/2})$, where $\varphi_j$ is the shape composed with $Q_\pi$ (or
+$\sup_q|\hat Q_{\hat\pi}(q)-Q_\pi(q)|=O_p(n^{-1/3})$, by the bound on the rank fraction in Step~4(d),
+and $Q_\pi$ is Lipschitz, so averaging over a
+group of width $1/G$ gives $\pibar_g=Q_\pi(q_g)+O(1/G)+O_p(n^{-1/3})$ uniformly in $g$; with Lipschitz
+shape functions this gives $z_{gj}=\varphi_j(q_g)+\delta_{gj}$ with
+$\sup_g\|\delta_g\|=O(1/G)+O_p(n^{-1/3})$, where $\varphi_j$ is the shape composed with $Q_\pi$ (or
 with $Q_\eta$ for the Stukel columns). The contribution of $\delta$ to $\zeta_n$ below is a sum whose
-summands are bounded by $Cn^{-1/2}\sup_g\|\delta_g\|$, handled as replacement (a) of Step~4, and its
-contribution to $G^{-1}Z^\top Z$ and to Step~5 is $O(1/G)+O_p(n^{-1/2})$ by the same bound.
+summands are bounded by $Cn^{-1/2}\sup_g\|\delta_g\|$, handled as replacement (a) of Step~4; it
+depends on $\hat\beta$ through the $\pibar_g$, and its version uniform in $b$ is part of (d). Its
+contribution to $G^{-1}Z^\top Z$ and to Step~5 is $O(1/G)+O_p(n^{-1/3})$ by the same bound.
 Orthonormalising the columns on the observed $\{\pibar_g\}$ multiplies $Z$ by an invertible matrix
 that converges at the same rate, and $S$ and the weights are invariant to it. For the Stukel basis
 linear independence needs $0$ interior to the support of $\eta$; otherwise one sign-split column
@@ -504,8 +558,11 @@ $\tfrac14$-Lipschitz, $\sup_i|\hat\pi_i-\pi_i|\le\tfrac14\max_i\|x_i\|\,\|\hat\b
 so $\sup_i|\hat v_i/v_i-1|=o_p(1)$. On an event of probability tending to one, therefore,
 $V_g\ge\tfrac12c_0|g|$ simultaneously in $g$, whatever the group sizes and including $|g|=1$, and
 the normalisation computed from $\hat\pi$ differs from the same sum with $\pi$ by a factor
-$1+o_p(1)$ uniformly in $g$. Since $\varphi$ is bounded and $|g|=n/G$,
-$\|w_i\|\le C\,G^{-1/2}(n/G)^{-1/2}=C\,n^{-1/2}$ for every $i$, whatever the group size.
+$1+o_p(1)$ uniformly in $g$. Since $\varphi$ is bounded and $n_g\ge n/(2G)$,
+$\|w_i\|\le C\,G^{-1/2}(n/G)^{-1/2}=C\,n^{-1/2}$ for every $i$, however small the groups. The group
+sizes are not assumed equal; where they differ, the factor $c_g^{-1/2}$ they leave in $w_i$ is handled
+in Steps~4 and~5. Because the rank fractions of group $g$ fill $((g-1)/G,\,g/G]$ whatever its size,
+every one lies within $1/(2G)$ of $q_g$.
 
 \paragraph{Step 2: the remainder} The second-order term of the expansion of $\hat\pi_i$ gives
 \[
@@ -541,43 +598,75 @@ and $\mathrm{Cov}(\xi_n^0,n^{-1/2}J_0^{-1/2}s)\to\mathbb{E}[\varphi(q)\sqrt{v(q)
 =KJ_0^{-1/2}$. Hence $(\xi_n^0,\,n^{-1/2}J_0^{-1/2}s)\rightsquigarrow
 N\big(0,\big(\begin{smallmatrix}M&KJ_0^{-1/2}\\ J_0^{-1/2}K^\top&I\end{smallmatrix}\big)\big)$.
 
-\paragraph{Step 4: from population weights to the weights of the statistic} Three replacements
+\paragraph{Step 4: from population weights to the weights of the statistic} Four replacements
 separate $\sum_iw_i\varepsilon_i$ from $\xi_n^0$: the position $q_i$ is replaced by the rank fraction
-$R_i/n$; the rank fraction by its group position $q_{g(i)}$; and the ranks and the normalisation are
-computed under $\hat\beta$ rather than $\beta$. (a)~Since $|\varphi(R_i/n)-\varphi(q_{g(i)})|\le C/G$,
+$R_i/n$; the rank fraction by its group position $q_{g(i)}$; the factor one by the group-size factor
+$c_{g(i)}^{-1/2}$; and the ranks and the normalisation are computed under $\hat\beta$ rather than
+$\beta$. Write $\psi=\varphi/\sqrt v$, which is Lipschitz on $[0,1]$ by (A3) and (A4$'$), because
+$v\circ Q_\eta$ is Lipschitz when the density of $\eta$ is bounded away from zero, so that
+$w_i^0=n^{-1/2}\psi(q_i)$. (a)~Since $|\psi(R_i/n)-\psi(q_{g(i)})|\le C/G$,
 at a fixed $b$ the second replacement changes the sum by a quantity with conditional mean zero and
-conditional variance at most $C/G^2\to0$; its version uniform in $b$ is part of (c). (b)~At fixed $\beta$ the ranks are functions of $X$ alone, and
-$\Delta_i=\varphi(R_i/n)-\varphi(q_i)$ satisfies $|\Delta_i|\le C\sup_t|\hat F_n(t)-F_\eta(t)|=
-O_p(n^{-1/2})$ by the Dvoretzky--Kiefer--Wolfowitz inequality, so the conditional variance of
-$\sum_in^{-1/2}\Delta_i\varepsilon_i/\sqrt{v_i}$ is $n^{-1}\sum_i\Delta_i^2=O_p(n^{-1})$. (c)~These
+conditional variance at most $C/G^2\to0$; its version uniform in $b$ is part of (d). (b)~At fixed
+$\beta$ the ranks are functions of $X$ alone, and $\Delta_i=\psi(R_i/n)-\psi(q_i)$ satisfies
+$|\Delta_i|\le C\sup_t|\hat F_n(t)-F_\eta(t)|=O_p(n^{-1/2})$, with $\hat F_n$ the empirical
+distribution function of the $\eta_i$, by the Dvoretzky--Kiefer--Wolfowitz inequality, so the
+conditional variance of $\sum_in^{-1/2}\Delta_i\varepsilon_i$ is $n^{-1}\sum_i\Delta_i^2v_i=O_p(n^{-1})$.
+(c)~Under $\beta$, $V_g=n_gv(q_g)\{1+O(1/G)+O_p(n^{-1/2})\}$ uniformly in $g$, by (A3), (A4$'$),
+the $1/(2G)$ bound of Step~1 and the Dvoretzky--Kiefer--Wolfowitz inequality, so
+$w_i=n^{-1/2}c_{g(i)}^{-1/2}\psi(q_{g(i)})\{1+O(1/G)+O_p(n^{-1/2})\}$. Removing the
+size factor changes each weight by at most $Cn^{-1/2}|c_{g(i)}^{-1/2}-1|$, and
+\[
+n^{-1}\sum_i\big(c_{g(i)}^{-1/2}-1\big)^2=G^{-1}\sum_gc_g\big(c_g^{-1/2}-1\big)^2
+=G^{-1}\sum_g\big(1-\sqrt{c_g}\big)^2\le\gamma_n ,
+\]
+because $|1-\sqrt c|\le|1-c|$ for $c\ge0$; at a fixed $b$ this replacement therefore has conditional
+mean zero and conditional variance at most $C\gamma_n$. The sizes $n_g$ depend only on $n$ and $G$, so
+which observation carries which factor depends on $b$ only through the ranks, and the uniform version
+is part of (d). (d)~These
 bounds hold at a fixed $b$, where the ranks are $X$-measurable; the statistic uses $\hat\beta$, so
 uniformity over $\{\|b-\beta\|\le Cn^{-1/2}\}$ is needed, and $\hat\beta$ lies in that ball with
 probability tending to one by (A2). Write $T_n(b)=\sum_i\{w_i(b)-w_i^0\}\varepsilon_i$. The weight
-$w_i(b)$ depends on $b$ through the group index $g_b(i)$ and through $\hat\pi_i(b)$. The group
+$w_i(b)$ depends on $b$ through the group index $g_b(i)$, and, given the groups, through the fitted
+risks $\hat\pi_j(b)$ of its group, which enter $V_{g(i)}$ and $\pibar_{g(i)}$, and through the
+orthonormalisation of $Z$ on all the $\pibar_g$ (Step~0). The group
 indices depend on $b$ only through the ordering of $\{x_i^\top b\}$, and the number of distinct
 orderings is the number of cells of the arrangement of the $\binom n2$ hyperplanes
 $\{b:x_i^\top b=x_j^\top b\}$ in $\mathbb{R}^{p}$, at most $\sum_{j\le p}\binom{\binom n2}{j}=
 O(n^{2p})$ \citep{cover1965geometrical}: polynomially many, so a union bound replaces any chaining
 argument. Within one cell, fixed at a point $b_0$, the group indices are constant and $b\mapsto
-w_i(b)$ is $C^1$ through $\hat\pi_i(b)$, with first derivative bounded by $Cn^{-1/2}\|x_i\|$ and
-second by $Cn^{-1/2}\|x_i\|^2$, so $T_n(b)-T_n(b_0)$ is a linear term in $b-b_0$ plus
-$O_p(n^{-1/2})$. The coefficient of the linear term is $\sum_i\{\partial w_i(b_0)/\partial b\}\varepsilon_i$,
-whose weights are $X$-measurable within the cell and bounded by $Cn^{-1/2}\|x_i\|$, so the union bound
-below applies to it as well, uniformly over cells; multiplied by $\|b-b_0\|\le Cn^{-1/2}$ it is
-$O_p(\sqrt{\log n}\,n^{-1/2})$. At $b_0$ both the linear term's coefficient and $T_n(b_0)$ are sums of
-$X$-measurable weights times the centred $\varepsilon_i$, with
-$\sum_i\{w_i(b_0)-w_i^0\}^2=O_p(G_n^{-2}+n^{-1})$. The two terms come from the two replacements: the
-group position differs from the rank fraction by at most $1/(2G_n)$, which by (a) contributes
-$O(G_n^{-2})$, and the rank fraction differs from the population position by at most
-$\sup_t|\hat F_{n,b}(t)-F_b(t)|+C\|x_i\|\,\|b-\beta\|$, where the first term is $O_p(n^{-1/2})$ uniformly
-in $b$ because the half-spaces $\{x^\top b\le t\}$ form a Vapnik--\v{C}ervonenkis class
-\citep[Section 2.6]{vandervaartwellner1996}. The second term is $o_p(1)$ uniformly in $i$ under the
-moment condition of (A2) but not $O_p(n^{-1/2})$ uniformly; the bound needs only its sum of squares,
+w_i(b)$ is differentiable with a Lipschitz derivative: for shapes evaluated at the group positions $Z$
+does not depend on $b$, and the bases are functions of $\pibar_g$ whose first derivatives are
+Lipschitz, the sign-split Stukel columns included. Write $m_{1g}$ and $m_{2g}$ for the means of
+$\|x_j\|$ and of $\|x_j\|^2$ over group $g$, and $\bar m_1$ and $\bar m_2$ for the same means over the
+whole sample. The first derivative of $w_i(b)$ is bounded by $Cn^{-1/2}(m_{1g(i)}+\bar m_1)$, and its
+Lipschitz constant by $Cn^{-1/2}(m_{2g(i)}+\bar m_2)$; by Jensen's inequality,
+$n^{-1}\sum_im_{1g(i)}^2\le\bar m_2$ and
+$\sum_im_{2g(i)}=n\bar m_2=O_p(n)$. Hence $T_n(b)-T_n(b_0)$ is a linear term in $b-b_0$ plus a
+remainder at most $Cn^{-1/2}\|b-b_0\|^2\sum_i(m_{2g(i)}+\bar m_2)=O_p(n^{-1/2})$ uniformly. The
+coefficient of the linear term is $\sum_i\{\partial w_i(b_0)/\partial b\}\varepsilon_i$, whose weights
+are $X$-measurable within the cell and have sum of squares at most $Cn^{-1}\sum_i\|x_i\|^2=O_p(1)$, so
+the union bound below applies to it as well, uniformly over cells; multiplied by $\|b-b_0\|\le
+Cn^{-1/2}$ it is $O_p(\sqrt{\log n}\,n^{-1/2})$. At $b_0$ both the linear term's coefficient and
+$T_n(b_0)$ are sums of $X$-measurable weights times the centred $\varepsilon_i$, with
+$\sum_i\{w_i(b_0)-w_i^0\}^2=O_p(G_n^{-2}+n^{-2/3}+\gamma_n)$. The three terms come from the three
+replacements: the group position differs from the rank fraction by at most $1/(2G_n)$, which by (a)
+contributes $O(G_n^{-2})$; the size factor contributes at most $C\gamma_n$ by (c); and the rank
+fraction differs from the population position by at most
+$\sup_t|\hat F_{n,b}(t)-F_b(t)|+\sup_t|F_b(t)-F_\eta(t)|+C\|x_i\|\,\|b-\beta\|$, where $\hat F_{n,b}$
+and $F_b$ are the empirical and population distribution functions of $x^\top b$, so that
+$F_\beta=F_\eta$. The first term is $O_p(n^{-1/2})$ uniformly in $b$ because the half-spaces
+$\{x^\top b\le t\}$ form a Vapnik--\v{C}ervonenkis class \citep[Section 2.6]{vandervaartwellner1996}.
+For the second, with $h=\|b-\beta\|$ and any $L>0$,
+$|F_b(t)-F_\eta(t)|\le\Pr(|x^\top\beta-t|\le\|x\|h)\le\Pr(\|x\|>L)+2f_{\max}Lh\le
+\mathbb{E}\|x\|^2/L^2+2f_{\max}Lh$, where $f_{\max}$ is the bound on the density of $\eta$ in
+(A4$'$); taking $L=h^{-1/3}$ gives $O(h^{2/3})=O(n^{-1/3})$ uniformly in $t$, using only the second
+moment of (A2). The third term is $o_p(1)$ uniformly in $i$ under the moment condition of (A2) but not
+$O_p(n^{-1/2})$ uniformly; the bound needs only its sum of squares,
 $n^{-1}\sum_i\|x_i\|^2=O_p(1)$, which (A2) gives. Hoeffding's inequality conditionally on $X$ gives
 sub-Gaussian tails for both at each $b_0$, and a union bound over the $O(n^{2p})$ cells gives
-$\sup_{\|b-\beta\|\le Cn^{-1/2}}|T_n(b)|=O_p\{\sqrt{\log n}\,(G_n^{-1}+n^{-1/2})\}$, which is
-$o_p(1)$ under the rate condition $G_n/\sqrt{\log n}\to\infty$ of Theorem~2 of the main text; the
-same bound covers the normalisation $V_g$ under $\hat\beta$. The group indicators do not form a
+$\sup_{\|b-\beta\|\le Cn^{-1/2}}|T_n(b)|=O_p\{\sqrt{\log n}\,(G_n^{-1}+n^{-1/3}+\gamma_n^{1/2})\}$,
+which is $o_p(1)$ under the rate condition $G_n/\sqrt{\log n}\to\infty$ of Theorem~2 of the main text
+and (A5), $\gamma_n\log n\to0$; the same bound covers the normalisation $V_g$ under $\hat\beta$. The group indicators do not form a
 class of fixed complexity as $G\to\infty$, but the ordering they induce does, which is the random-cell
 problem of \citet{Moore1975} in a regime their fixed-cell argument does not cover. Together,
 $\sum_iw_i\varepsilon_i=\xi_n^0+o_p(1)$.
@@ -587,23 +676,35 @@ $z_gV_g^{-1/2}\sum_{i\in g}\hat v_ix_i^\top$, so
 \[
 G^{-1/2}Z^\top U(X^\top WX)^{-1/2}=\sum_iw_i\hat v_ix_i^\top(X^\top WX)^{-1/2},
 \]
-a sum over all $n$ observations. Write $\psi=\varphi/\sqrt v$,
-uniformly continuous on $[0,1]$. Then $w_i=n^{-1/2}\psi(q_{g(i)})\{1+o_p(1)\}$ uniformly in $i$,
-because $\{V_g/|g|\}^{-1/2}=v(q_g)^{-1/2}+o_p(1)$ uniformly in $g$: every observation in $g$ has a
-position within $1/G$ of $q_g$, $v\circ Q_\eta$ is uniformly continuous by (A3) and (A4$'$), and
-$\sup_i|\hat v_i-v_i|=o_p(1)$. Likewise, uniformly in $i$,
+a sum over all $n$ observations. The function $\psi=\varphi/\sqrt v$ of Step~4 is
+uniformly continuous on $[0,1]$. Then $w_i=n^{-1/2}c_{g(i)}^{-1/2}\psi(q_{g(i)})\{1+o_p(1)\}$
+uniformly in $i$, because $\{V_g/n_g\}^{-1/2}=v(q_g)^{-1/2}+o_p(1)$ uniformly in $g$: every
+observation in $g$ has a position within $1/G$ of $q_g$, $v\circ Q_\eta$ is uniformly continuous by
+(A3) and (A4$'$), and $\sup_i|\hat v_i-v_i|=o_p(1)$. Likewise, uniformly in $i$,
 \[
-|q_{g(i)}-q_i|\le1/G+\sup_t|\hat F_n(t)-F_\eta(t)|+C\sup_i|\hat\eta_i-\eta_i|=o_p(1),
+|q_{g(i)}-q_i|\le1/G+\sup_t|\hat F_{n,\hat\beta}(t)-F_\eta(t)|+C\sup_i|\hat\eta_i-\eta_i|=o_p(1),
 \]
-so $\delta_n=\sup_i|\psi(q_{g(i)})-\psi(q_i)|=o_p(1)$ and
+where $\sup_t|\hat F_{n,\hat\beta}(t)-F_\eta(t)|=O_p(n^{-1/3})$ by Step~4(d), so $\delta_n=\sup_i|\psi(q_{g(i)})-\psi(q_i)|=o_p(1)$. Since $\psi$ is bounded and
+$c_g^{-1/2}\le\sqrt2$, the Cauchy--Schwarz inequality and the bound of Step~4(c) give
 \[
-\Big\|\sum_iw_i\hat v_ix_i^\top-n^{-1}\sum_i\varphi(q_i)\sqrt{v_i}\,x_i^\top\Big\|
-\le\{\delta_n+o_p(1)\}\,n^{-1}\sum_i\|x_i\|=o_p(1).
+\begin{split}
+&\Big\|n^{-1/2}\sum_iw_i\hat v_ix_i^\top-n^{-1}\sum_i\varphi(q_i)\sqrt{v_i}\,x_i^\top\Big\|\\
+&\qquad\le\{\delta_n+o_p(1)\}\,n^{-1}\sum_i\|x_i\|
++C\Big\{n^{-1}\sum_i\big(c_{g(i)}^{-1/2}-1\big)^2\Big\}^{1/2}
+\Big\{n^{-1}\sum_i\|x_i\|^2\Big\}^{1/2}=o_p(1),
+\end{split}
 \]
-Since $n^{-1}\sum_i\varphi(q_i)\sqrt{v_i}x_i^\top\to K$ and $(X^\top WX)^{-1/2}=n^{-1/2}J_0^{-1/2}
-\{1+o_p(1)\}$, the bracket in \eqref{si:zeta} converges to $KJ_0^{-1/2}$. The law of large numbers
-used is across the whole sample and not within a group, which is why the number of observations per
-group need not grow.
+the second term being at most $C\gamma_n^{1/2}O_p(1)$, which tends to zero by (A5) and (A2). Since
+$n^{-1}\sum_i\varphi(q_i)\sqrt{v_i}x_i^\top\to K$ and $(X^\top WX)^{-1/2}=n^{-1/2}J_0^{-1/2}
+\{1+o_p(1)\}$, the bracket in \eqref{si:zeta}, which equals
+$\{n^{-1/2}\sum_iw_i\hat v_ix_i^\top\}\{n^{1/2}(X^\top WX)^{-1/2}\}$, converges to $KJ_0^{-1/2}$. The
+law of large numbers used is across the whole sample and not within a group, which is why the number
+of observations per group need not grow. If (A5) fails, the size factor does not average out: with
+sizes spread evenly over the ranks, as equal-frequency grouping spreads them, and with $\bar a$, the
+average of $\sqrt{c_g}$ over groups, having a limit, $\bar a$ multiplies $K$ both in the bracket and in
+the covariance of $\sum_iw_i\varepsilon_i$ with the score, so $\Sigma$ becomes
+$M-\bar a^2KJ_0^{-1}K^\top$ ($\bar a=0.995$ when $n/G=2.5$); what cannot be dropped is
+$\gamma_n\to0$, and the factor $\log n$ in (A5) comes from the union bound of Step~4.
 
 \paragraph{Step 6: conclusion} From \eqref{si:zeta} and Steps~2--5,
 $\zeta_n=\xi_n^0-KJ_0^{-1/2}(n^{-1/2}J_0^{-1/2}s)+o_p(1)\rightsquigarrow N(0,\Sigma)$, and by the
@@ -615,9 +716,12 @@ transformation. The plug-in weights at $G_n$, the eigenvalues of
 $(G^{-1}Z^\top Z)^{-1}(G^{-1}Z^\top\widehat\Omega Z)$, converge to the $\lambda_j$: $G^{-1}Z^\top Z\to
 M$ as a midpoint Riemann sum, and $G^{-1}Z^\top\widehat\Omega Z\to M-KJ_0^{-1}K^\top$ by Step~5. The
 bounds follow: $KJ_0^{-1}K^\top\succeq0$ gives $\Sigma\preceq M$ and hence $\lambda_j\le1$, while
-$\Sigma\succeq0$ as the covariance of the limit of $\zeta_n$. A weight is zero exactly when
-$c^\top\varphi(q)=\sqrt{v(q)}\{a_0+a_1Q_\eta(q)\}$ for some $a_0,a_1$, the population form of the
-level shift and tilt the fit absorbs; a zero weight removes a degree of freedom from the limit and
+$\Sigma\succeq0$ as the covariance of the limit of $\zeta_n$. Since $c^\top\Sigma c=
+\mathbb{E}[v(q)\{c^\top\psi(q)-c^\top KJ_0^{-1}x\}^2]$, a weight is zero exactly when, for some
+$c\ne0$ and some $a\in\mathbb{R}^p$, $c^\top\varphi(q)=\sqrt{v(q)}\,a^\top x$ almost surely, that is,
+when a direction of the basis is one the fit absorbs. When every linear combination of $x$ that is a
+function of $\eta$ is affine in $\eta$, this reads $c^\top\varphi(q)=\sqrt{v(q)}\{a_0+a_1Q_\eta(q)\}$
+for some $a_0,a_1$, the population form of the level shift and tilt; a zero weight removes a degree of freedom from the limit and
 changes neither $\sum_j\lambda_j$ nor $\sum_j\lambda_j^2$, so the Satterthwaite and Imhof evaluations
 are unaffected. \qed
 
@@ -626,45 +730,187 @@ are unaffected. \qed
 Write $w(\eta)=\pi(\eta)\{1-\pi(\eta)\}$ with $\pi=\operatorname{expit}$. Throughout, the coefficients
 are held at $\hat\beta$, as the proposition states.
 
-\emph{The ungrouped score.} The contaminated record contributes $z(\eta^{*})(y_i-\hat\pi^{*})$ to
-the score and $z(\eta^{*})^{2}w(\eta^{*})$ to the information. With $z(\eta)=\eta|\eta|$ and $y_i=0$ the
-first is $-\eta^{*2}\hat\pi^{*}\to-\eta^{*2}$, while the second tends to zero because $w(\eta^{*})$
-decays exponentially in $|\eta^{*}|$. Hence $T\ge(\eta^{*2}-c)^{2}/I_{0}\to\infty$, with $I_{0}$ the
-information of the uncontaminated records and $c$ their score contribution. The same holds for the
-two half-columns of the joint form and, with a higher power of $\eta$, for a polynomial of degree
-four in the logit.
+\emph{The ungrouped score.} Write $z_j=z(\eta_j)$ and $w_j=w(\eta_j)$ for each record $j$, with
+$\eta_j=x_j^\top\hat\beta$, and let $\ell_z=\sum_jz_j(y_j-\hat\pi_j)$ and
+$\ell_\beta=\sum_jx_j(y_j-\hat\pi_j)$ be the scores for the added direction and for $\beta$,
+$h=\sum_jz_jw_jx_j$ and $I_\beta=\sum_jw_jx_jx_j^\top$. The score test uses the efficient score
+$u=\ell_z-h^\top I_\beta^{-1}\ell_\beta$ and the efficient information
+$I_z=\sum_jz_j^2w_j-h^\top I_\beta^{-1}h$, and $T=u^2/I_z$. Let $I_0>0$ be the efficient information
+of the other $n-1$ records, which do not change. Take $y_i=0$ and $\eta^{*}\to+\infty$ along a path
+with $\|x^{*}\|\le C|\eta^{*}|$; the case $y_i=1$, $\eta^{*}\to-\infty$ is symmetric. The record
+contributes $z(\eta^{*})(y_i-\hat\pi^{*})=-\eta^{*2}\hat\pi^{*}\to-\eta^{*2}$ to $\ell_z$ and
+$-\hat\pi^{*}x^{*}$, of norm at most $C|\eta^{*}|$, to $\ell_\beta$. Its contributions
+$z(\eta^{*})^2w(\eta^{*})$ to $I_z$, $z(\eta^{*})w(\eta^{*})x^{*}$ to $h$ and
+$w(\eta^{*})x^{*}x^{*\top}$ to $I_\beta$ tend to zero, because $w(\eta^{*})$ decays exponentially in
+$|\eta^{*}|$ while $|z(\eta^{*})|$ and $\|x^{*}\|$ grow at most polynomially. Hence $h$ and $I_\beta$
+tend to their values for the other records, $I_z\to I_0$, $h^\top I_\beta^{-1}\ell_\beta=O(|\eta^{*}|)$,
+$u=-\eta^{*2}+O(|\eta^{*}|)$ and $T\to\infty$. Without the condition on $\|x^{*}\|$ the term
+$h^\top I_\beta^{-1}x^{*}$ could cancel the $\eta^{*2}$ term. The same holds for the two half-columns
+of the joint form and, with a higher power of $\eta$, for a polynomial of degree four in the logit.
 
-\emph{The grouped statistic, with the record in place.} The record enters its group only through
-$E_g=\sum_{i\in g}\hat\pi_i$ and $V_g=\sum_{i\in g}w_i$, and enters the basis only through the
-group's mean risk. Replacing $\hat\pi_i$ by $\hat\pi^{*}$ changes $E_g$ by $|\hat\pi^{*}-\hat\pi_i|<1$
-and $V_g$ by at most $\sup_p p(1-p)=1/4$, and moves the group's mean risk by at most $1/m$. Write
-$D_g=O_g-E_g$, so that $r_g=D_gV_g^{-1/2}$, and let $D_g'=D_g-\Delta E_g$ and $V_g'=V_g+\Delta V_g$ be
-the values after the change; $O_g$ does not change, because the outcome does not. Then
+The slope of Cox's recalibration test in external validation has the logit itself as its shape, and the
+same argument applies: the record contributes $\eta^{*}(y_i-\hat\pi^{*})$, of order $|\eta^{*}|$, to the
+score and $\eta^{*2}\hat\pi^{*}(1-\hat\pi^{*})\to0$ to the information. \qed
+
+\subsection*{Proof of Proposition 2}
+
+\paragraph{Setting} The predictions are $p_i=p(x_i)$ for a function $p$ fixed before the data,
+evaluated at the recorded covariates $x_i$. The records split into the clean set $C$ and the corrupted
+set $K$, with $|K|=k$. The conditions of the proposition are these. (F1) Given the covariates, the
+outcomes $y_i$, $i\in C$, are independent with $\Pr(y_i=1)=p_i$ and $\varepsilon\le p_i\le1-\varepsilon$.
+(F2) The set $K$, the recorded covariates of its records and their outcomes are independent of
+$(y_i)_{i\in C}$ given the covariates of the clean records. Nothing else is assumed about the corrupted
+records: their recorded covariates, hence their predictions, and their outcomes may take any values and
+may depend on each other and on all covariates. Let $\mathcal G$ be the $\sigma$-field generated by all
+covariates, true and recorded, by $K$ and by $(y_i)_{i\in K}$. By (F2), given $\mathcal G$ the clean
+outcomes are still independent with $\Pr(y_i=1)=p_i$.
+
+\paragraph{Groups} The groups are formed by the rank of the recorded predictions, so the partition is
+$\mathcal G$-measurable, and so are the group mean risks, the matrix $Z$ of the external mode (the
+constant column and the $d$ shapes at the $\pibar_g$) and the quantities below. Write $C_g=g\cap C$,
+$K_g=g\cap K$, $m_g=|K_g|$, $V_g^{c}=\sum_{i\in C_g}p_i(1-p_i)$ and $A_g=\sum_{i\in K_g}p_i(1-p_i)$, so
+that $V_g=V_g^{c}+A_g$ and $0\le A_g\le m_g/4$. Compared with the same data without errors, the corrupted
+records take places in the ranking, and clean records can move to neighbouring groups. This does not
+matter below: the comparison is with the clean records in the groups actually used, and these groups are
+fixed given $\mathcal G$. We assume $k<\min_gn_g$, so that $V_g^{c}\ge\varepsilon(1-\varepsilon)(n_g-m_g)>0$
+for every $g$.
+
+\paragraph{Part (a)} Put
 \[
-  r_g'-r_g=-\frac{\Delta E_g}{\sqrt{V_g'}}+D_g\Bigl(\frac1{\sqrt{V_g'}}-\frac1{\sqrt{V_g}}\Bigr).
+  r_g^{c}=\frac{\sum_{i\in C_g}(y_i-p_i)}{\sqrt{V_g^{c}}},\qquad
+  D_g=\sum_{i\in K_g}(y_i-p_i),\qquad s_g=\sqrt{V_g^{c}/V_g}.
 \]
-For $V_g>1/4$ both $V_g$ and $V_g'$ are at least $V_g-1/4$, and by the mean value theorem
-$|V_g'^{-1/2}-V_g^{-1/2}|\le\tfrac12|\Delta V_g|(V_g-\tfrac14)^{-3/2}\le\tfrac18(V_g-\tfrac14)^{-3/2}$.
-With $|D_g|=|r_g|\sqrt{V_g}$ this gives the bound of the proposition,
+Then $r_g=s_gr_g^{c}+D_g/\sqrt{V_g}$, so that $\Delta_g=r_g-r_g^{c}=(s_g-1)r_g^{c}+D_g/\sqrt{V_g}$. Each
+term of $D_g$ lies in $(-1,1)$, so $|D_g|\le m_g$, and $V_g\ge V_g^{c}$. Since $1-(1+a)^{-1/2}\le a/2$ for
+$a\ge0$, $0\le1-s_g\le A_g/(2V_g^{c})\le m_g/(8V_g^{c})$. Finally
+$|r_g^{c}|\le|C_g|/\sqrt{V_g^{c}}\le\sqrt{V_g^{c}}/\{\varepsilon(1-\varepsilon)\}$, because
+$V_g^{c}\ge\varepsilon(1-\varepsilon)|C_g|$. Together,
 \[
-  |\Delta r_g|\;\le\;\Bigl(V_g-\tfrac14\Bigr)^{-1/2}
-  \Bigl\{1+\frac{|r_g|\sqrt{V_g}}{8\,(V_g-\frac14)}\Bigr\}.
+  |\Delta_g|\le\frac{m_g}{\sqrt{V_g^{c}}}+\frac{m_g}{8V_g^{c}}\,|r_g^{c}|
+  \le c_\varepsilon\,\frac{m_g}{\sqrt{V_g^{c}}},\qquad c_\varepsilon=1+\frac1{8\varepsilon(1-\varepsilon)},
 \]
-The basis columns are scaled to unit length and are Lipschitz in the group mean, with a constant that
-for the logit-based columns depends on the extreme groups' mean risk but not on $\eta^{*}$, so the change they
-contribute to $S=r^\top P_Z r$ is bounded by a constant multiple of $1/m$. No term involves
-$\eta^{*}$.
+and $\|\Delta\|\le\sum_g|\Delta_g|\le c_\varepsilon\sum_gm_g/\sqrt{V_g^{c}}\le
+c_\varepsilon k/\min_g\sqrt{V_g^{c}}=:B_n$. The bound is deterministic. It holds for every value of the
+corrupted covariates and outcomes, it uses no property of the clean records beyond
+$\varepsilon\le p_i\le1-\varepsilon$, and it holds for any fixed coefficients, also in development mode;
+only the next step needs the model to be fixed before the data. Given $\mathcal G$, the coordinates of
+$r^{c}$ are sums over disjoint sets of independent centred outcomes, each divided by its own standard
+deviation, so they are independent with mean zero and variance one.
 
-\emph{The grouped statistic, when the record changes group.} Equal-frequency grouping moves the
-corrupted record into an extreme group and displaces one record across each boundary between. Each
-touched group loses one record and gains one, so $O_g$ changes by at most one, $E_g$ by less than one
-and $V_g$ by at most $1/4$. The argument above, with $|\Delta D_g|\le2$ in place of $|\Delta E_g|<1$,
-gives $|\Delta r_g|\le(V_g-\frac14)^{-1/2}\{2+|r_g|\sqrt{V_g}/(8(V_g-\frac14))\}$ for every touched
-group, again with no dependence on $\eta^{*}$.
+\paragraph{A normal approximation for the clean part} Let $Z$ have full column rank $d+1$ and put
+\[
+  T=(Z^\top Z)^{-1/2}Z^\top r^{c}=\sum_{i\in C}a_i(y_i-p_i),\qquad
+  a_i=\frac{(Z^\top Z)^{-1/2}z_{g(i)}}{\sqrt{V_{g(i)}^{c}}},
+\]
+so that $\|P_Zr^{c}\|=\|T\|$ and, given $\mathcal G$, $T$ is a sum of independent centred vectors with
+covariance $I_{d+1}$. Let $h_g=z_g^\top(Z^\top Z)^{-1}z_g$ be the leverage of group $g$ and
+$h_n=\max_gh_g/V_g^{c}$, so that $\|a_i\|^2\le h_n$. Since $|y_i-p_i|\le1$,
+$\mathbb E\{\|a_i(y_i-p_i)\|^3\mid\mathcal G\}\le\|a_i\|^3p_i(1-p_i)$, and
+$\sum_i\|a_i\|^2p_i(1-p_i)=d+1$. The bound of \citet{bentkus2005lyapunov} for sums of independent
+vectors with identity covariance, applied to the convex sets $\{t:\|t+c\|\le u\}$, gives
+\begin{equation}\label{si:be}
+  \sup_{c\in\mathbb R^{d+1},\,u\ge0}\bigl|\Pr(\|T+c\|\le u\mid\mathcal G)-\Pr(\|N+c\|\le u)\bigr|
+  \le C_0(d+1)^{5/4}h_n^{1/2}=:\beta_n,
+\end{equation}
+with $N\sim N(0,I_{d+1})$ and $C_0$ an absolute constant; $\|N+c\|^2$ is noncentral chi-squared on
+$d+1$ degrees of freedom with noncentrality $\|c\|^2$.
 
-At fixed coefficients the influence of one record's covariate on the grouped statistic is therefore
-bounded by a sum, over the groups the record touches, of quantities that do not depend on $\eta^{*}$,
-while its influence on the ungrouped directed score is unbounded. \qed
+The quantity $h_n$ tends to zero in the two cases that the proposition covers. For fixed $G$, $h_g\le1$
+and $h_n\le1/\min_gV_g^{c}\le1/\{\varepsilon(1-\varepsilon)(\lfloor n/G\rfloor-k)\}\to0$ when $k/n\to0$.
+For growing $G$, suppose that the unnormalised shape values in $Z$ are bounded by $C_Z$ and that the
+smallest eigenvalue of $G^{-1}Z^\top Z$ is at least $c_Z>0$. This is the condition on the shapes in part
+(b); for the cubic basis it holds when the group mean risks do not crowd into three or fewer points, in
+the sense that their empirical distribution has a limit with at least four support points. Then
+$h_g\le(d+1)C_Z^2/(c_ZG)$ and $h_n\le C/\{G(\lfloor n/G\rfloor-k)\}\to0$ when $kG/n\to0$.
+
+\paragraph{Finite-sample bounds} Since $P_Z$ is a projection,
+$|\sqrt S-\|T\||=|\|P_Zr\|-\|P_Zr^{c}\||\le\|P_Z\Delta\|\le\|\Delta\|\le B_n$. With $c_\alpha=q^2$ the
+critical value of $\chi^2_{d+1}$ and $\bar F$ its survival function,
+$\{\|T\|>q+B_n\}\subset\{S>c_\alpha\}\subset\{\|T\|>q-B_n\}$, and \eqref{si:be} with $c=0$ gives
+\[
+  \bar F\{(q+B_n)^2\}-\beta_n\;\le\;\Pr(S>c_\alpha\mid\mathcal G)\;\le\;\bar F\{(q-B_n)_+^2\}+\beta_n .
+\]
+The bounds depend on the corrupted records only through $B_n$ and $h_n$, so they hold uniformly over
+their values. For the cubic basis ($d+1=4$) at $\alpha=0.05$, $\bar F\{(q-B_n)^2\}$ is $0.064$, $0.091$
+and $0.155$ for $B_n=0.1$, $0.25$ and $0.5$.
+
+\paragraph{Part (b)} Since $n_g\ge\lfloor n/G\rfloor$,
+$B_n\le c_\varepsilon k/\{\varepsilon(1-\varepsilon)(\lfloor n/G\rfloor-k)\}^{1/2}$, which tends to zero
+when $k\sqrt{G/n}\to0$. This condition also gives $k/n\to0$ and $kG/n\le k\sqrt{G/n}\to0$, so $h_n\to0$
+in both cases above, and both bounds tend to $\alpha$ uniformly over the values of the corrupted records.
+For fixed $G$ the condition is $k/\sqrt n\to0$.
+
+\paragraph{Part (c)} Let $k\le\kappa\sqrt{n/G}$ and $n/G\to\infty$, and let the outcomes of the
+corrupted records be independent given the covariates, as in all our designs. Condition on the
+$\sigma$-field $\mathcal X$ generated by all covariates and by $K$; by (F2), the clean and the corrupted
+outcomes are independent given $\mathcal X$. Let $\delta_i=\mathbb E(y_i\mid\mathcal X)-p_i$ for $i\in K$
+and $\mu_g=\sum_{i\in K_g}\delta_i/\sqrt{V_g}$. Then $r=r^{c}+\mu+\rho$, with
+$\rho_g=(s_g-1)r_g^{c}+(D_g-\mathbb E[D_g\mid\mathcal X])/\sqrt{V_g}$, and
+\[
+  \mathbb E(\|\rho\|^2\mid\mathcal X)\le2\sum_g(1-s_g)^2+2\sum_g\frac{\mathrm{Var}(D_g\mid\mathcal X)}{V_g}
+  \le2\Bigl(\frac{k}{8\min_gV_g^{c}}\Bigr)^2+\frac{k}{2\min_gV_g^{c}}\to0,
+\]
+because $k/\min_gV_g^{c}\le\kappa\sqrt{n/G}/\{\varepsilon(1-\varepsilon)(\lfloor n/G\rfloor-k)\}\to0$. Put
+$c_n=(Z^\top Z)^{-1/2}Z^\top\mu$, so that $\|P_Z(r^{c}+\mu)\|=\|T+c_n\|$ and
+$\|c_n\|^2=\|P_Z\mu\|^2=:\lambda_n$. By \eqref{si:be}, $\Pr(\|T+c_n\|^2>u\mid\mathcal X)$ is within
+$\beta_n$ of the noncentral chi-squared tail $\bar F_{\lambda_n}(u)$ for every $u$. Since
+$\|P_Z\rho\|\to0$ in probability uniformly over the values of the corrupted records, and the noncentral
+chi-squared distribution functions with $\lambda$ in a bounded set are equicontinuous at $c_\alpha>0$,
+$\Pr(S>c_\alpha\mid\mathcal X)-\bar F_{\lambda_n}(c_\alpha)\to0$ uniformly. Finally
+\[
+  \lambda_n\le\|\mu\|^2\le\Bigl(\sum_g\frac{\sum_{i\in K_g}|\delta_i|}{\sqrt{V_g^{c}}}\Bigr)^2
+  \le\frac{k^2}{\min_gV_g^{c}}
+  \le\frac{\kappa^2\,n/G}{\varepsilon(1-\varepsilon)(\lfloor n/G\rfloor-k)}
+  \to\frac{\kappa^2}{\varepsilon(1-\varepsilon)},
+\]
+and $\bar F_\lambda(c_\alpha)$ increases with $\lambda$, which gives (c). The middle bound shows that
+the size of the errors $\delta_i$ counts and not only their number: a corrupted record whose wrong
+prediction happens to be close to the mean of its outcome adds little. \qed
+
+\paragraph{Remarks} First, with $k=0$ the proposition is a null theorem for the external mode with
+equal-frequency groups: the chi-squared reference on $d+1$ degrees of freedom holds for every sequence
+$G_n$, fixed or growing, for which $h_n\to0$. Section~\ref{si:stream} gives the analogue for fixed group
+limits. Second, (F2) excludes wrong values chosen after looking at the outcomes of the clean records.
+Such values could place clean records in groups according to their outcomes; part (a) still holds, but
+$r^{c}$ is then no longer centred given the groups. Third, in the external mode a score test for one
+bounded shape $z$ evaluated at each record's own prediction, standardised by
+$\{\sum_iz(p_i)^2p_i(1-p_i)\}^{1/2}$, is moved by an amount of order $k\sup_p|z(p)|/\sqrt n$. Its constant
+is the largest value of the shape over all possible predictions, including predictions far outside the
+range of the clean ones, which corrupted records produce, while EDGE evaluates its shapes at the group
+means. For shapes that are unbounded in the logit, as in Stukel's test or the slope of Cox's
+recalibration test, the supremum is infinite and Proposition~1 shows that no bound holds.
+
+\paragraph{The proposition and the simulated rates} Table~\ref{tab:frozenpred} compares the proposition
+with the frozen-prediction arm of Section~\ref{si:tw} (Table~\ref{tab:twext}), where nothing is refitted
+and the conditions of the proposition hold. For each setting we drew $1500$ sets of covariates and
+corrupted records as in that study, computed the groups, $Z$ and the contribution of the corrupted
+records exactly, with their outcomes drawn at the true covariates, and either replaced $r^{c}$ by its
+normal limit (column ``normal'') or used the noncentral chi-squared limit of part (c) with
+$\lambda_n=\|P_Z\mu\|^2$ (column ``limit''). No outcome of a clean record was simulated and no test was
+run on data. The normal column differs from the simulated rate by at most $0.017$, or $2.3$ Monte Carlo
+standard errors, in every row, and it reproduces the rise to $0.24$ at the default partition with ten
+reversed records.
+
+\begin{table}[htbp]\centering\small
+\caption{Rejection rate at $5\%$ in the frozen-prediction design of Table~\ref{tab:twext} ($n=1000$, five
+covariates, $k$ records with the second covariate multiplied by $\pm4$): simulated, and as given by
+Proposition~2 of the main text. Normal, the decomposition of part (a) with the clean part replaced by its
+normal limit and the corrupted part computed exactly; limit, the noncentral chi-squared limit of part
+(c). $1500$ sets of covariates a row.}
+\label{tab:frozenpred}
+\begin{tabular}{lrrrrrr}\toprule
+ & \multicolumn{3}{c}{ten groups} & \multicolumn{3}{c}{default partition ($G=40$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Setting & simulated & normal & limit & simulated & normal & limit \\ \midrule
+$\times4$, $k=1$   & 0.044 & 0.051 & 0.050 & 0.055 & 0.051 & 0.051 \\
+$\times4$, $k=2$   & 0.034 & 0.050 & 0.050 & 0.043 & 0.054 & 0.051 \\
+$\times4$, $k=5$   & 0.059 & 0.055 & 0.052 & 0.072 & 0.062 & 0.056 \\
+$\times4$, $k=10$  & 0.055 & 0.060 & 0.056 & 0.077 & 0.086 & 0.070 \\
+$\times-4$, $k=1$  & 0.045 & 0.051 & 0.051 & 0.040 & 0.056 & 0.053 \\
+$\times-4$, $k=2$  & 0.044 & 0.054 & 0.053 & 0.051 & 0.064 & 0.059 \\
+$\times-4$, $k=5$  & 0.065 & 0.065 & 0.062 & 0.104 & 0.102 & 0.093 \\
+$\times-4$, $k=10$ & 0.082 & 0.099 & 0.094 & 0.240 & 0.245 & 0.226 \\ \bottomrule
+\end{tabular}\end{table}
 
 \section{Details of the comparators}\label{si:comparators}
 
@@ -689,11 +935,12 @@ function returns identical results.
 \paragraph{The weighted grouped tests of Hosmer and Hjort.} These tests multiply each record's
 residual by a weight chosen for power against a specified alternative. Their weights are the residuals
 of a weighted regression of the alternative's direction on the covariates, so they can grow with a
-record's covariates and Proposition~1 of the main text does not cover them. They are compared, with
+record's covariates, and they are not functions of the group residuals, so Proposition~2 of the main
+text does not cover them. They are compared, with
 their general-purpose weight, in Section~\ref{si:tw}.
 
 \paragraph{Software and timing.} One call in the package \texttt{ebrahim.gof} fits the model once
-and returns every test except the cubic calibration test;
+and returns every test;
 \citet{ebrahim2026benchmark} benchmark that battery under sparse data. The tests without resampling are
 timed over eleven repetitions, le Cessie's test over three at $n\le1000$; le Cessie's test at
 $n\ge2000$, the projection test at $n=1000$ and BAGofT are timed once. The two resampling tests return
@@ -704,7 +951,7 @@ $p\le\alpha$.
 
 Table~\ref{tab:size} gives the size of each basis and weighting over the $131$ null scenarios and
 Table~\ref{tab:families} the mean size-adjusted power of the three bases in each departure family;
-Section~5.1 of the main text reads them. An analyst who knows which departure they fear should choose
+Section~\ref{M-sec:size} of the main text reads them. An analyst who knows which departure they fear should choose
 the basis from the row of Table~\ref{tab:families} for that family rather than from the average. On
 the symmetric-tail family the symmetric basis in its unit form is level with Stukel's joint score,
 $0.005$ ahead.
@@ -714,7 +961,7 @@ $0.005$ ahead.
 \input{tab_families}
 
 Table~\ref{tab:rivals} gives raw rejection rates of le Cessie's smoothed test, the Liu projection test
-and BAGofT beside EDGE on the $20$ link and tail scenarios at $n\ge500$; Section~5.3 of the main text
+and BAGofT beside EDGE on the $20$ link and tail scenarios with $n$ between $380$ and $1000$; Section~\ref{M-sec:rivals} of the main text
 reads it. EDGE leads the projection test in $17$ scenarios and BAGofT in $18$, by up to $0.364$ and
 $0.630$ in size-adjusted power.
 
@@ -735,7 +982,7 @@ against le Cessie's $0.330$ and $0.350$ against BAGofT's $0.185$.
 
 \paragraph{The fit and the corrupted records.} Under the exaggeration the corrupted records themselves
 are mispredicted by about $20$ percentage points. Ten sign errors move the integrated calibration
-index of the clean records from $0.0189$ to $0.027$; Section~7.1 of the main text gives the index
+index of the clean records from $0.0189$ to $0.027$; Section~\ref{M-sec:c1} of the main text gives the index
 under the exaggeration. Corrupted covariates
 fill the extreme groups first: about $0.35k$ to $0.38k$ of them reach the top group at the default
 partition, and about $0.40k$ at ten groups.
@@ -823,6 +1070,65 @@ the statistic. (b)~The same band on the readmission-rate scale.}
 \label{fig:belt}
 \end{figure}
 
+\clearpage
+\section{Damage to the fit, a covariate screen and further designs}\label{si:damage}
+
+\paragraph{Design.} These studies were run last (Section~\ref{si:hyp}), with version 3.1.0 of \texttt{ebrahim.gof}, \textsf{robustbase}
+0.99.4 and \textsf{R} 4.4.1. The base design is that of the corruption study of the main text: $x$ uniform
+on $(-3,3)$, $d$ Bernoulli($0.5$), true linear predictor $0.6x+0.5d$ and a fitted model with an intercept.
+In each data set $k$ records chosen at random have a recorded covariate changed, and their outcome is drawn
+at the true covariates. Each setting has $2000$ data sets, $1000$ for the Bianco--Yohai fit. EDGE uses the
+cubic basis in its unit form at the default partition, $\max(10,\lceil n/25\rceil)$ groups, and at ten
+groups; HL is the Hosmer--Lemeshow test with ten groups and Stukel the joint score test. The slope ratio is
+the fitted coefficient of $x$ divided by $0.6$. The calibration index (ICI) is the mean, over the clean
+records, of the absolute difference between the fitted risk at the true covariates and the true risk. The
+screen removes the records whose recorded $x$ lies outside Tukey's fences, $1.5$ interquartile ranges below
+the first or above the third quartile, refits the model and applies every test again; it never uses the
+outcomes. Each data set is drawn from its own random-number stream, fixed by the seed of its setting and its
+own number, so no result depends on the order of computation. The Monte Carlo standard error of a rate is
+$0.005$ at $0.05$ and at most $0.011$ with $2000$ data sets, and at most $0.016$ with $1000$. Every EDGE
+call returned a $p$-value, every Bianco--Yohai fit converged, and two maximum-likelihood fits did not
+converge, both at $m=-40$.
+
+\paragraph{Reproduction.} The $1000$ stored data sets of the cell with ten exaggerated records in $1000$ of
+Table~\ref{M-tab:severity} of the main text were regenerated from their seeds. Their fitted slopes agree with
+the stored ones to $6\times10^{-16}$, and version 3.1.0 of \texttt{edge.gof} returns the stored $p$-values to
+$7\times10^{-16}$, so the stored rates, $0.097$ at the default partition and $0.085$ with ten groups, belong
+to the same test. The fresh rate with ten groups, $0.060$, differs from $0.085$ by $2.4$ Monte Carlo standard
+errors, the largest of the fourteen differences in Table~\ref{tab:s16pool}.
+
+\paragraph{Results.} Tables~\ref{tab:s16base} and~\ref{tab:s16screen} give the base design before and after
+the screen, and Section~\ref{M-sec:screen} of the main text reads them. In the uniform design the screen
+never removes a clean record. After the screen EDGE at the default partition exceeds $0.10$ once, with fifty
+reversed records in $5000$ ($0.190$), and EDGE with ten groups never; its largest rate is $0.076$. The
+Hosmer--Lemeshow test with ten groups rejects less often than EDGE, or equally often, in every corrupted
+setting, as the main text reports. Table~\ref{tab:s16pool} pools the rates near the bar of $0.10$. With ten
+groups every pooled interval lies below $0.10$. At the default partition three do not, with five reversed
+records in $1000$, ten in $5000$ and twenty-five exaggerated records in $5000$, as the shading of
+Table~\ref{M-tab:severity} already shows, and with ten exaggerated records in $1000$ the interval contains
+$0.10$.
+
+Table~\ref{tab:s16inrange} gives the errors within the range of the covariates. No test is affected: every
+rate lies between $0.040$ and $0.064$, and the single rate of $0.064$, of the Hosmer--Lemeshow test with five
+replaced values, is $2.8$ standard errors above $0.05$ among $36$ rates. Table~\ref{tab:s16curve} gives the
+values behind Figure~\ref{M-fig:damage} of the main text. Table~\ref{tab:s16norm} gives the normal covariate.
+There EDGE with ten groups exceeds $0.10$ with ten reversed records ($0.130$), and the screen removes about
+seven clean records per $1000$ on clean data as well as half of the corrupted ones.
+
+\paragraph{The Bianco--Yohai fit.} The weighted form of the estimator \citep{croux2003implementing}, as
+implemented in \textsf{robustbase}, was fitted to every data set, with its unweighted form as a fallback that
+was never needed. EDGE was applied to its risks in two ways. In development mode the package computes the
+covariance \eqref{M-eq:omega} of the main text from the design matrix, as for a maximum-likelihood fit. This
+is an approximation, because the robust estimator does not solve the likelihood equations, but it kept the
+level on clean data. In the external mode the reference ignores the fit, and the test is far too
+conservative on risks fitted to the same data ($0.007$ on clean data), so it is not a valid test there.
+Table~\ref{tab:s16by} gives both, with the maximum-likelihood fit of the same data sets. The robust fit
+reduces the damage to the slope and roughly halves the rate of EDGE with ten groups under reversed records;
+it barely changes the rates under exaggerated records.
+
+\input{tab_s16}
+
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs}
 \end{document}
